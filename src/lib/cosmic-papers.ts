@@ -7,7 +7,7 @@ export interface CosmicPaper {
   type: string;
   metadata: {
     author: string;
-    abstract: string;
+    abstract?: string;
     content: string;
     published_date: string;
     updated_date?: string;

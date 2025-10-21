@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -31,7 +31,7 @@ export default function PaperDetail({
   };
 
   // Function to process footnote references in text
-  const processFootnotes = (children: any) => {
+  const processFootnotes = (children: any): React.ReactNode => {
     if (typeof children === "string") {
       const parts = children.split(/(\[\d+\])/g);
       return parts.map((part, index) => {
@@ -52,27 +52,32 @@ export default function PaperDetail({
         return part;
       });
     }
-    
+
     // If children is an array (from ReactMarkdown), process each element
     if (Array.isArray(children)) {
       return children.map((child, index) => {
-        if (typeof child === 'string') {
+        if (typeof child === "string") {
           return processFootnotes(child);
         }
         // If it's a React element, recursively process its children
-        if (child && typeof child === 'object' && child.props && child.props.children) {
+        if (
+          child &&
+          typeof child === "object" &&
+          child.props &&
+          child.props.children
+        ) {
           return {
             ...child,
             props: {
               ...child.props,
-              children: processFootnotes(child.props.children)
-            }
+              children: processFootnotes(child.props.children),
+            },
           };
         }
         return child;
       });
     }
-    
+
     return children;
   };
 
@@ -206,56 +211,73 @@ export default function PaperDetail({
             </header>
 
             {/* Abstract */}
-            <section className="mb-8">
-              <h2 className="text-xl sm:text-2xl font-semibold text-gray-800 mb-4">
-                Abstract
-              </h2>
-              <div className="bg-gray-50 p-4 sm:p-6 rounded-lg">
-                <p className="text-gray-700 leading-relaxed text-base sm:text-lg italic">
-                  {searchQuery.trim() ? (
-                    <span
-                      dangerouslySetInnerHTML={{
-                        __html: highlightSearchTerms(
-                          paper.abstract,
-                          searchQuery
-                        ),
-                      }}
-                    />
-                  ) : (
-                    paper.abstract
-                  )}
-                </p>
-              </div>
-            </section>
+            {paper.abstract && (
+              <section className="mb-8">
+                <h2 className="text-xl sm:text-2xl font-semibold text-gray-800 mb-4">
+                  Abstract
+                </h2>
+                <div className="bg-gray-50 p-4 sm:p-6 rounded-lg">
+                  <p className="text-gray-700 leading-relaxed text-base sm:text-lg italic">
+                    {searchQuery.trim() ? (
+                      <span
+                        dangerouslySetInnerHTML={{
+                          __html: highlightSearchTerms(
+                            paper.abstract,
+                            searchQuery
+                          ),
+                        }}
+                      />
+                    ) : (
+                      paper.abstract
+                    )}
+                  </p>
+                </div>
+              </section>
+            )}
 
             {/* Content */}
             <section className="mb-8">
               <div className="prose prose-base sm:prose-lg lg:prose-xl max-w-none text-gray-800 leading-relaxed prose-headings:text-gray-900 prose-headings:font-bold prose-h1:text-3xl prose-h2:text-2xl prose-h3:text-xl prose-ul:list-disc prose-ol:list-decimal prose-li:marker:text-gray-600 prose-p:mb-4 prose-p:leading-relaxed">
-                <ReactMarkdown 
+                <ReactMarkdown
                   remarkPlugins={[remarkGfm]}
                   components={{
                     h1: ({ children, ...props }) => (
-                      <h1 className="text-3xl font-bold text-gray-900 mb-6 mt-8" {...props}>
+                      <h1
+                        className="text-3xl font-bold text-gray-900 mb-6 mt-8"
+                        {...props}
+                      >
                         {processFootnotes(children)}
                       </h1>
                     ),
                     h2: ({ children, ...props }) => (
-                      <h2 className="text-2xl font-bold text-gray-900 mb-4 mt-6" {...props}>
+                      <h2
+                        className="text-2xl font-bold text-gray-900 mb-4 mt-6"
+                        {...props}
+                      >
                         {processFootnotes(children)}
                       </h2>
                     ),
                     h3: ({ children, ...props }) => (
-                      <h3 className="text-xl font-bold text-gray-900 mb-3 mt-5" {...props}>
+                      <h3
+                        className="text-xl font-bold text-gray-900 mb-3 mt-5"
+                        {...props}
+                      >
                         {processFootnotes(children)}
                       </h3>
                     ),
                     ul: ({ children, ...props }) => (
-                      <ul className="list-disc list-inside mb-4 space-y-2" {...props}>
+                      <ul
+                        className="list-disc list-inside mb-4 space-y-2"
+                        {...props}
+                      >
                         {children}
                       </ul>
                     ),
                     ol: ({ children, ...props }) => (
-                      <ol className="list-decimal list-inside mb-4 space-y-2" {...props}>
+                      <ol
+                        className="list-decimal list-inside mb-4 space-y-2"
+                        {...props}
+                      >
                         {children}
                       </ol>
                     ),
@@ -265,7 +287,10 @@ export default function PaperDetail({
                       </li>
                     ),
                     p: ({ children, ...props }) => (
-                      <p className="mb-4 text-gray-800 leading-relaxed" {...props}>
+                      <p
+                        className="mb-4 text-gray-800 leading-relaxed"
+                        {...props}
+                      >
                         {processFootnotes(children)}
                       </p>
                     ),

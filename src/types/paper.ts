@@ -14,7 +14,7 @@ export interface Paper {
   id: string;
   title: string;
   author: string;
-  abstract: string;
+  abstract?: string;
   content: string;
   publishedDate: string;
   updatedDate?: string;
