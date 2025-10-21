@@ -1,10 +1,10 @@
 "use client";
-import { useState, useMemo } from 'react';
-import Paper from '../../components/Paper';
-import { searchPapers } from '../../utils/fuzzySearch';
+import { useState, useMemo, useEffect } from 'react';
+import PaperCard from '../../components/paper/PaperCard';
+import { Paper } from '../../types/paper';
 
-// Sample paper data
-const samplePapers = [
+// Fallback data for when Cosmic is not available
+const fallbackPapers: Paper[] = [
   {
     id: "1",
     title: "The Epistemological Foundations of A Priori Knowledge",
@@ -30,78 +30,77 @@ const samplePapers = [
       }
     ],
     publishedDate: "March 15, 2024",
-    journal: "Journal of Philosophical Studies"
-  },
-  {
-    id: "2",
-    title: "Mathematical Intuition and the A Priori",
-    author: "Prof. Michael Rodriguez",
-    abstract: "This article investigates the relationship between mathematical intuition and a priori knowledge. We argue that mathematical truths provide the clearest examples of a priori knowledge and examine how mathematical intuition functions as a source of such knowledge.",
-    content: "Mathematics has long been considered the paradigmatic example of a priori knowledge. Mathematical truths appear to be necessary, universal, and knowable independently of experience. [1] The question of how we come to know mathematical truths has puzzled philosophers for centuries. [2] Some have argued that mathematical knowledge is based on pure intuition, while others have claimed that it is derived from logical principles. [3] In this paper, we will explore the nature of mathematical intuition and its role in mathematical knowledge. [4] We will argue that mathematical intuition provides a direct, non-inferential route to mathematical truth that is both reliable and a priori. [5]",
-    footnotes: [
-      {
-        id: 1,
-        content: "Descartes, René. Meditations on First Philosophy. Translated by John Cottingham. Cambridge: Cambridge University Press, 1996, Meditation V."
-      },
-      {
-        id: 2,
-        content: "For a comprehensive overview of this debate, see Shapiro, Stewart. Thinking About Mathematics. Oxford: Oxford University Press, 2000."
-      },
-      {
-        id: 3,
-        content: "See Frege, Gottlob. The Foundations of Arithmetic. Translated by J.L. Austin. Evanston: Northwestern University Press, 1980."
-      },
-      {
-        id: 4,
-        content: "The concept of mathematical intuition has been developed in various ways. See Parsons, Charles. Mathematical Thought and Its Objects. Cambridge: Cambridge University Press, 2008."
-      },
-      {
-        id: 5,
-        content: "This view is defended in detail in Chudnoff, Elijah. Intuition. Oxford: Oxford University Press, 2013."
-      }
-    ],
-    publishedDate: "February 28, 2024",
-    journal: "Philosophy of Mathematics Quarterly"
-  },
-  {
-    id: "3",
-    title: "The Problem of Synthetic A Priori Knowledge",
-    author: "Dr. Emily Watson",
-    abstract: "This paper addresses one of the most challenging problems in epistemology: the possibility of synthetic a priori knowledge. We examine Kant's original formulation of the problem and consider various contemporary responses to it.",
-    content: "The problem of synthetic a priori knowledge represents one of the most enduring challenges in philosophy. [1] Kant famously claimed that mathematics and natural science contain synthetic a priori judgments, but this claim has been met with considerable skepticism. [2] The challenge is to explain how we can have knowledge that is both synthetic (informative) and a priori (independent of experience). [3] In this paper, we will examine several contemporary approaches to this problem, including those of Kripke, Putnam, and others. [4] We will argue that while the traditional Kantian account faces serious difficulties, a modified version of the synthetic a priori remains defensible. [5]",
-    footnotes: [
-      {
-        id: 1,
-        content: "Kant, Immanuel. Critique of Pure Reason, B14-B15."
-      },
-      {
-        id: 2,
-        content: "For a critical assessment, see Ayer, A.J. Language, Truth and Logic. London: Victor Gollancz, 1936, Chapter 4."
-      },
-      {
-        id: 3,
-        content: "The distinction between analytic and synthetic judgments is discussed in detail in Quine, W.V.O. 'Two Dogmas of Empiricism.'"
-      },
-      {
-        id: 4,
-        content: "See Kripke, Saul. Naming and Necessity. Cambridge, MA: Harvard University Press, 1980, and Putnam, Hilary. 'The Analytic and the Synthetic.' In Mind, Language and Reality. Cambridge: Cambridge University Press, 1975."
-      },
-      {
-        id: 5,
-        content: "This modified account is developed in detail in Casullo, Albert. A Priori Justification. Oxford: Oxford University Press, 2003."
-      }
-    ],
-    publishedDate: "January 12, 2024",
-    journal: "Epistemology Today"
+    thumbnail: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
+    tags: ["Epistemology", "A Priori Knowledge", "Kant", "Philosophy"],
+    slug: "epistemological-foundations-a-priori-knowledge"
   }
 ];
 
 export default function Papers() {
   const [searchQuery, setSearchQuery] = useState('');
-  
-  // Filter papers based on search query
-  const filteredPapers = useMemo(() => {
-    return searchPapers(samplePapers, searchQuery);
+  const [papers, setPapers] = useState<Paper[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Fetch papers from API
+  useEffect(() => {
+    const fetchPapers = async () => {
+      try {
+        setLoading(true);
+        const response = await fetch('/api/papers');
+        if (!response.ok) {
+          throw new Error('Failed to fetch papers');
+        }
+        const data = await response.json();
+        setPapers(data.papers || []);
+      } catch (err) {
+        console.error('Error fetching papers:', err);
+        setError('Failed to load papers');
+        // Fallback to static data
+        setPapers(fallbackPapers);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPapers();
+  }, []);
+
+  // Search papers
+  useEffect(() => {
+    const searchPapers = async () => {
+      if (!searchQuery.trim()) {
+        // Fetch all papers
+        try {
+          const response = await fetch('/api/papers');
+          if (response.ok) {
+            const data = await response.json();
+            setPapers(data.papers || []);
+          }
+        } catch (err) {
+          console.error('Error fetching papers:', err);
+        }
+        return;
+      }
+
+      try {
+        const response = await fetch(`/api/papers?search=${encodeURIComponent(searchQuery)}`);
+        if (response.ok) {
+          const data = await response.json();
+          setPapers(data.papers || []);
+        }
+      } catch (err) {
+        console.error('Error searching papers:', err);
+        // Fallback to client-side filtering
+        const filtered = fallbackPapers.filter(paper => 
+          paper.title.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+        setPapers(filtered);
+      }
+    };
+
+    const timeoutId = setTimeout(searchPapers, 300); // Debounce search
+    return () => clearTimeout(timeoutId);
   }, [searchQuery]);
 
   return (
@@ -136,7 +135,7 @@ export default function Papers() {
               </div>
               <input
                 type="text"
-                placeholder="Search papers by title, author, abstract, or footnotes..."
+                placeholder="Search papers by title..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg"
@@ -154,15 +153,13 @@ export default function Papers() {
             </div>
             
             {/* Search Results Count */}
-            {searchQuery && (
+            {searchQuery && !loading && (
               <div className="mt-3 text-sm text-gray-600">
-                {filteredPapers.length === 0 ? (
+                {papers.length === 0 ? (
                   <span className="text-red-600">No papers found matching "{searchQuery}"</span>
-                ) : filteredPapers.length === samplePapers.length ? (
-                  <span>Showing all {samplePapers.length} papers</span>
                 ) : (
                   <span>
-                    Found {filteredPapers.length} paper{filteredPapers.length !== 1 ? 's' : ''} matching "{searchQuery}"
+                    Found {papers.length} paper{papers.length !== 1 ? 's' : ''} matching "{searchQuery}"
                   </span>
                 )}
               </div>
@@ -170,24 +167,39 @@ export default function Papers() {
           </div>
         </header>
 
-        <div className="space-y-8">
-          {filteredPapers.map((paper) => (
-            <Paper
-              key={paper.id}
-              id={paper.id}
-              title={paper.title}
-              author={paper.author}
-              abstract={paper.abstract}
-              content={paper.content}
-              footnotes={paper.footnotes}
-              publishedDate={paper.publishedDate}
-              journal={paper.journal}
-              searchQuery={searchQuery}
-            />
-          ))}
-        </div>
+        {loading ? (
+          <div className="flex justify-center items-center py-12">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          </div>
+        ) : error ? (
+          <div className="text-center py-12">
+            <div className="text-red-600 mb-4">
+              <svg className="mx-auto h-12 w-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+              </svg>
+            </div>
+            <h3 className="text-lg font-medium text-gray-900 mb-2">Error Loading Papers</h3>
+            <p className="text-gray-500 mb-4">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="text-blue-600 hover:text-blue-800 font-medium"
+            >
+              Try Again
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {papers.map((paper) => (
+              <PaperCard
+                key={paper.slug || paper.id}
+                paper={paper}
+                searchQuery={searchQuery}
+              />
+            ))}
+          </div>
+        )}
 
-        {filteredPapers.length === 0 && searchQuery && (
+        {papers.length === 0 && searchQuery && !loading && (
           <div className="text-center py-12">
             <div className="text-gray-400 mb-4">
               <svg className="mx-auto h-12 w-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">

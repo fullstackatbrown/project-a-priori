@@ -1,6 +1,6 @@
 "use client";
-import { useState } from 'react';
-import { highlightSearchTerms } from '../utils/fuzzySearch';
+import { useState } from "react";
+import { highlightSearchTerms } from "../../utils/fuzzySearch";
 
 interface Footnote {
   id: number;
@@ -19,15 +19,15 @@ interface PaperProps {
   searchQuery?: string;
 }
 
-export default function Paper({ 
-  title, 
-  author, 
-  abstract, 
-  content, 
-  footnotes, 
-  publishedDate, 
+export default function Paper({
+  title,
+  author,
+  abstract,
+  content,
+  footnotes,
+  publishedDate,
   journal,
-  searchQuery = ''
+  searchQuery = "",
 }: PaperProps) {
   const [showFootnotes, setShowFootnotes] = useState(false);
 
@@ -35,7 +35,7 @@ export default function Paper({
   const renderContentWithFootnotes = (text: string) => {
     // Split text by footnote markers like [1], [2], etc.
     const parts = text.split(/(\[\d+\])/g);
-    
+
     return parts.map((part, index) => {
       const footnoteMatch = part.match(/\[(\d+)\]/);
       if (footnoteMatch) {
@@ -54,10 +54,10 @@ export default function Paper({
       // Apply search highlighting to non-footnote text
       if (searchQuery.trim()) {
         return (
-          <span 
+          <span
             key={index}
-            dangerouslySetInnerHTML={{ 
-              __html: highlightSearchTerms(part, searchQuery) 
+            dangerouslySetInnerHTML={{
+              __html: highlightSearchTerms(part, searchQuery),
             }}
           />
         );
@@ -73,12 +73,12 @@ export default function Paper({
         <span className="text-blue-600 font-medium text-sm min-w-[2rem]">
           [{footnote.id}]
         </span>
-        <p 
+        <p
           className="text-gray-700 text-sm leading-relaxed"
-          dangerouslySetInnerHTML={{ 
-            __html: searchQuery.trim() 
+          dangerouslySetInnerHTML={{
+            __html: searchQuery.trim()
               ? highlightSearchTerms(footnote.content, searchQuery)
-              : footnote.content
+              : footnote.content,
           }}
         />
       </div>
@@ -89,27 +89,34 @@ export default function Paper({
     <article className="bg-white border border-gray-200 rounded-lg shadow-sm p-8 mb-8 max-w-4xl mx-auto">
       {/* Header */}
       <header className="mb-6">
-        <h1 
+        <h1
           className="text-3xl font-bold text-gray-900 mb-4 leading-tight"
-          dangerouslySetInnerHTML={{ 
-            __html: searchQuery.trim() ? highlightSearchTerms(title, searchQuery) : title 
+          dangerouslySetInnerHTML={{
+            __html: searchQuery.trim()
+              ? highlightSearchTerms(title, searchQuery)
+              : title,
           }}
         />
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between text-gray-600 mb-4">
-          <p 
+          <p
             className="text-lg font-medium"
-            dangerouslySetInnerHTML={{ 
-              __html: searchQuery.trim() ? `By ${highlightSearchTerms(author, searchQuery)}` : `By ${author}`
+            dangerouslySetInnerHTML={{
+              __html: searchQuery.trim()
+                ? `By ${highlightSearchTerms(author, searchQuery)}`
+                : `By ${author}`,
             }}
           />
           <div className="text-sm">
             {journal && (
-              <span 
+              <span
                 className="mr-4"
-                dangerouslySetInnerHTML={{ 
-                  __html: searchQuery.trim() 
-                    ? `Published in ${highlightSearchTerms(journal, searchQuery)}` 
-                    : `Published in ${journal}`
+                dangerouslySetInnerHTML={{
+                  __html: searchQuery.trim()
+                    ? `Published in ${highlightSearchTerms(
+                        journal,
+                        searchQuery
+                      )}`
+                    : `Published in ${journal}`,
                 }}
               />
             )}
@@ -121,10 +128,12 @@ export default function Paper({
       {/* Abstract */}
       <section className="mb-6">
         <h2 className="text-xl font-semibold text-gray-800 mb-3">Abstract</h2>
-        <p 
+        <p
           className="text-gray-700 leading-relaxed italic"
-          dangerouslySetInnerHTML={{ 
-            __html: searchQuery.trim() ? highlightSearchTerms(abstract, searchQuery) : abstract 
+          dangerouslySetInnerHTML={{
+            __html: searchQuery.trim()
+              ? highlightSearchTerms(abstract, searchQuery)
+              : abstract,
           }}
         />
       </section>
@@ -140,17 +149,15 @@ export default function Paper({
       {footnotes.length > 0 && (
         <section className="border-t border-gray-200 pt-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-800">
-              Footnotes
-            </h3>
+            <h3 className="text-lg font-semibold text-gray-800">Footnotes</h3>
             <button
               onClick={() => setShowFootnotes(!showFootnotes)}
               className="text-sm text-blue-600 hover:text-blue-800 font-medium transition-colors"
             >
-              {showFootnotes ? 'Hide' : 'Show'} Footnotes
+              {showFootnotes ? "Hide" : "Show"} Footnotes
             </button>
           </div>
-          
+
           {showFootnotes && (
             <div className="space-y-3">
               {renderHighlightedFootnotes(footnotes)}
