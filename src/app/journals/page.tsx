@@ -1,16 +1,42 @@
 "use client"; 
 import cosmic from '@/cosmic/client';
+<<<<<<< Updated upstream
+=======
+
+// We want to search journal publication date, topics, and authors
+>>>>>>> Stashed changes
 
 export default function Journals() {
   return (
     <main className="font-serif min-h-screen bg-white text-gray-900 p-8">
       <div className="max-w-4xl mx-auto space-y-10">
         {/* Header */}
-        <header>
-          <h1 className="text-4xl font-bold mb-2">A Priori — Journals</h1>
-          <p className="text-gray-600">
-            Explore current and past issues of A Priori.
-          </p>
+        <header className="flex items-center">
+          <div className="flex flex-row gap-3">
+            <div>
+              <h1 className="text-4xl font-bold mb-2">A Priori — Journals</h1>
+              <p className="text-gray-600"> Explore current and past issues of 
+                A Priori.</p>
+            </div>
+            <div className="flex items-center w-full h-fit 
+              border-1 border-gray-300 bg-gray-300 rounded-md">
+              <svg
+                className="w-6 bg-gray-300 h-full" 
+                fill = "none"
+                stroke = "#6e6e6eff"
+                strokeWidth="32"
+                viewBox="0 0 512 512">
+                <path d="M221.09,64A157.09,157.09,0,1,0,378.18,221.09,157.1,157.1,0,0,0,221.09,64Z"/>
+                <line x1="338.29" y1="338.29" x2="448" y2="448"></line>
+              </svg>
+              <input 
+                className="w-full p-1 bg-white rounded-tr-md rounded-br-md"
+                type="text"
+                placeholder="Search by publication date, topic, authors and more..."
+                id="query"
+              />
+            </div>
+          </div>
         </header>
 
         {/* Featured Edition (placeholder) */}
