@@ -3,12 +3,10 @@ import React, { useState } from "react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { highlightSearchTerms } from "../../utils/fuzzySearch";
 import { PaperDetailProps } from "../../types/paper";
 
 export default function PaperDetail({
   paper,
-  searchQuery = "",
 }: PaperDetailProps) {
   const [highlightedFootnote, setHighlightedFootnote] = useState<number | null>(
     null
@@ -107,15 +105,7 @@ export default function PaperDetail({
             [{footnote.id}]
           </span>
           <p className="text-gray-700 text-sm leading-relaxed">
-            {searchQuery.trim() ? (
-              <span
-                dangerouslySetInnerHTML={{
-                  __html: highlightSearchTerms(footnote.content, searchQuery),
-                }}
-              />
-            ) : (
-              footnote.content
-            )}
+            {footnote.content}
           </p>
         </div>
       );
@@ -165,24 +155,14 @@ export default function PaperDetail({
           <div className="p-6 sm:p-8 lg:p-12">
             {/* Header */}
             <header className="mb-8">
-              <h1
-                className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-6 leading-tight"
-                dangerouslySetInnerHTML={{
-                  __html: searchQuery.trim()
-                    ? highlightSearchTerms(paper.title, searchQuery)
-                    : paper.title,
-                }}
-              />
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-6 leading-tight">
+                {paper.title}
+              </h1>
 
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between text-gray-600 mb-6">
-                <p
-                  className="text-lg sm:text-xl font-medium"
-                  dangerouslySetInnerHTML={{
-                    __html: searchQuery.trim()
-                      ? `By ${highlightSearchTerms(paper.author, searchQuery)}`
-                      : `By ${paper.author}`,
-                  }}
-                />
+                <p className="text-lg sm:text-xl font-medium">
+                  By {paper.author}
+                </p>
                 <div className="flex flex-col sm:items-end mt-2 sm:mt-0">
                   <div className="text-sm sm:text-base">
                     <span>Published {formatDate(paper.publishedDate)}</span>
@@ -218,18 +198,7 @@ export default function PaperDetail({
                 </h2>
                 <div className="bg-gray-50 p-4 sm:p-6 rounded-lg">
                   <p className="text-gray-700 leading-relaxed text-base sm:text-lg italic">
-                    {searchQuery.trim() ? (
-                      <span
-                        dangerouslySetInnerHTML={{
-                          __html: highlightSearchTerms(
-                            paper.abstract,
-                            searchQuery
-                          ),
-                        }}
-                      />
-                    ) : (
-                      paper.abstract
-                    )}
+                    {paper.abstract}
                   </p>
                 </div>
               </section>

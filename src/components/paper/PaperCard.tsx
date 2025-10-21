@@ -1,9 +1,8 @@
 "use client";
 import Link from 'next/link';
 import { PaperCardProps } from '../../types/paper';
-import { highlightSearchTerms } from '../../utils/fuzzySearch';
 
-export default function PaperCard({ paper, searchQuery = '' }: PaperCardProps) {
+export default function PaperCard({ paper }: PaperCardProps) {
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
@@ -35,17 +34,13 @@ export default function PaperCard({ paper, searchQuery = '' }: PaperCardProps) {
           <header className="mb-4">
             <h2 
               className="text-xl font-bold text-gray-900 mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors"
-              dangerouslySetInnerHTML={{ 
-                __html: searchQuery.trim() ? highlightSearchTerms(paper.title, searchQuery) : paper.title 
-              }}
-            />
+            >
+              {paper.title || ''}
+            </h2>
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between text-sm text-gray-600 mb-3">
-              <p 
-                className="font-medium"
-                dangerouslySetInnerHTML={{ 
-                  __html: searchQuery.trim() ? highlightSearchTerms(paper.author, searchQuery) : paper.author
-                }}
-              />
+              <p className="font-medium">
+                {paper.author || ''}
+              </p>
               <div className="mt-1 sm:mt-0">
                 <span>{formatDate(paper.publishedDate)}</span>
               </div>
@@ -54,12 +49,9 @@ export default function PaperCard({ paper, searchQuery = '' }: PaperCardProps) {
 
           {/* Abstract */}
           <div className="mb-4">
-            <p 
-              className="text-gray-700 text-sm leading-relaxed line-clamp-3"
-              dangerouslySetInnerHTML={{ 
-                __html: searchQuery.trim() ? highlightSearchTerms(paper.abstract, searchQuery) : paper.abstract 
-              }}
-            />
+            <p className="text-gray-700 text-sm leading-relaxed line-clamp-3">
+              {paper.abstract || ''}
+            </p>
           </div>
 
           {/* Tags */}

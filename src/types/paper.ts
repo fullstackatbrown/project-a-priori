@@ -27,10 +27,8 @@ export interface Paper {
 
 export interface PaperCardProps {
   paper: Paper;
-  searchQuery?: string;
 }
 
 export interface PaperDetailProps {
   paper: Paper;
-  searchQuery?: string;
 }
