@@ -12,8 +12,6 @@ export async function GET(request: NextRequest) {
     const limit = parseInt(searchParams.get("limit") || "10");
     const skip = parseInt(searchParams.get("skip") || "0");
 
-    console.log("Papers API called with params:", { search, limit, skip });
-
     let cosmicResponse;
 
     if (search) {
@@ -23,11 +21,6 @@ export async function GET(request: NextRequest) {
     }
 
     const papers = cosmicResponse.objects.map(transformCosmicPaper);
-
-    console.log("Returning papers:", {
-      count: papers.length,
-      total: cosmicResponse.total,
-    });
 
     return NextResponse.json({
       papers,
