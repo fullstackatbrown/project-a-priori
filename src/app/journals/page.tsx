@@ -1,4 +1,5 @@
 "use client"; 
+import cosmic from '@/cosmic/client';
 
 export default function Journals() {
   return (
