@@ -74,7 +74,7 @@ export async function getPaperBySlug(
   }
 }
 
-// Search papers by title
+// Search papers by title and tags
 export async function searchPapers(
   query: string,
   limit: number = 10
@@ -83,7 +83,10 @@ export async function searchPapers(
     const response = await cosmic.objects
       .find({
         type: "papers",
-        title: { $regex: query, $options: "i" },
+        $or: [
+          { title: { $regex: query, $options: "i" } },
+          { "metadata.tags": { $regex: query, $options: "i" } }
+        ],
       })
       .limit(limit)
       .props("slug,title,metadata,type")

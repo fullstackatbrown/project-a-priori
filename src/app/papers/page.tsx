@@ -110,7 +110,10 @@ export default function Papers() {
       setError("Search failed");
       // Fallback to client-side filtering
       const filtered = fallbackPapers.filter((paper) =>
-        paper.title.toLowerCase().includes(query.toLowerCase())
+        paper.title.toLowerCase().includes(query.toLowerCase()) ||
+        (paper.tags && paper.tags.some(tag => 
+          tag.toLowerCase().includes(query.toLowerCase())
+        ))
       );
       setPapers(filtered);
     } finally {
