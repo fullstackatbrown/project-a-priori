@@ -1,4 +1,4 @@
-import cosmic from '../cosmic/client';
+import cosmic from "../cosmic/client";
 
 export interface CosmicPaper {
   id: string;
@@ -21,7 +21,7 @@ export interface CosmicPaper {
       caption?: string;
     }>;
     footnotes?: Array<{
-      id: number;
+      footnote_number: number;
       content: string;
     }>;
     tags?: string[];
@@ -38,72 +38,83 @@ export interface CosmicResponse {
 }
 
 // Fetch all papers with pagination
-export async function getAllPapers(limit: number = 10, skip: number = 0): Promise<CosmicResponse> {
+export async function getAllPapers(
+  limit: number = 10,
+  skip: number = 0
+): Promise<CosmicResponse> {
   try {
     const response = await cosmic.objects
-      .find({ type: 'papers' })
+      .find({ type: "papers" })
       .limit(limit)
       .skip(skip)
-      .props('slug,title,metadata,type')
+      .props("slug,title,metadata,type")
       .depth(1);
 
     return response;
   } catch (error) {
-    console.error('Error fetching papers from Cosmic:', error);
-    throw new Error('Failed to fetch papers');
+    console.error("Error fetching papers from Cosmic:", error);
+    throw new Error("Failed to fetch papers");
   }
 }
 
 // Fetch a single paper by slug
-export async function getPaperBySlug(slug: string): Promise<CosmicPaper | null> {
+export async function getPaperBySlug(
+  slug: string
+): Promise<CosmicPaper | null> {
   try {
     const response = await cosmic.objects
-      .findOne({ type: 'papers', slug })
-      .props('slug,title,metadata,type')
+      .findOne({ type: "papers", slug })
+      .props("slug,title,metadata,type")
       .depth(1);
 
     return response.object || null;
   } catch (error) {
-    console.error('Error fetching paper by slug:', error);
-    throw new Error('Failed to fetch paper');
+    console.error("Error fetching paper by slug:", error);
+    throw new Error("Failed to fetch paper");
   }
 }
 
 // Search papers by title
-export async function searchPapers(query: string, limit: number = 10): Promise<CosmicResponse> {
+export async function searchPapers(
+  query: string,
+  limit: number = 10
+): Promise<CosmicResponse> {
   try {
     const response = await cosmic.objects
-      .find({ 
-        type: 'papers',
-        title: { $regex: query, $options: 'i' }
+      .find({
+        type: "papers",
+        title: { $regex: query, $options: "i" },
       })
       .limit(limit)
-      .props('slug,title,metadata,type')
+      .props("slug,title,metadata,type")
       .depth(1);
 
     return response;
   } catch (error) {
-    console.error('Error searching papers:', error);
-    throw new Error('Failed to search papers');
+    console.error("Error searching papers:", error);
+    throw new Error("Failed to search papers");
   }
 }
 
 // Fetch papers by tag
-export async function getPapersByTag(tag: string, limit: number = 10): Promise<CosmicResponse> {
+export async function getPapersByTag(
+  tag: string,
+  limit: number = 10
+): Promise<CosmicResponse> {
   try {
     const response = await cosmic.objects
-      .find({ 
-        type: 'papers',
-        'metadata.tags': { $in: [tag] }
+      .find({
+        type: "papers",
+        "metadata.tags": { $in: [tag] },
       })
       .limit(limit)
-      .props('slug,title,metadata,type')
+      .props("slug,title,metadata,type")
       .depth(1);
 
     return response;
   } catch (error) {
-    console.error('Error fetching papers by tag:', error);
-    throw new Error('Failed to fetch papers by tag');
+    console.error("Error fetching papers by tag:", error);
+    throw new Error("Failed to fetch papers by tag");
   }
 }
 
@@ -118,17 +129,17 @@ export function transformCosmicPaper(cosmicPaper: CosmicPaper) {
     publishedDate: cosmicPaper.metadata.published_date,
     updatedDate: cosmicPaper.metadata.updated_date,
     thumbnail: cosmicPaper.metadata.thumbnail?.url,
-    images: cosmicPaper.metadata.images?.map(img => ({
+    images: cosmicPaper.metadata.images?.map((img) => ({
       id: `img-${Math.random().toString(36).substr(2, 9)}`,
       url: img.url,
-      alt: img.alt || '',
-      caption: img.caption
+      alt: img.alt || "",
+      caption: img.caption,
     })),
-    footnotes: cosmicPaper.metadata.footnotes?.map(fn => ({
-      id: fn.id,
-      content: fn.content
+    footnotes: cosmicPaper.metadata.footnotes?.map((fn) => ({
+      id: fn.footnote_number,
+      content: fn.content,
     })),
     tags: cosmicPaper.metadata.tags || [],
-    slug: cosmicPaper.slug
+    slug: cosmicPaper.slug,
   };
 }

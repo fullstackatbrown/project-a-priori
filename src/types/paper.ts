@@ -1,5 +1,5 @@
 export interface Footnote {
-  id: number;
+  id?: number;
   content: string;
 }
 

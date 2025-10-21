@@ -5,7 +5,13 @@ import { highlightSearchTerms } from '../../utils/fuzzySearch';
 import { PaperDetailProps } from '../../types/paper';
 
 export default function PaperDetail({ paper, searchQuery = '' }: PaperDetailProps) {
-  const [showFootnotes, setShowFootnotes] = useState(false);
+  // Function to scroll to footnotes section
+  const scrollToFootnotes = () => {
+    const footnotesSection = document.getElementById('footnotes-section');
+    if (footnotesSection) {
+      footnotesSection.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
@@ -29,7 +35,7 @@ export default function PaperDetail({ paper, searchQuery = '' }: PaperDetailProp
           <sup
             key={index}
             className="text-blue-600 hover:text-blue-800 cursor-pointer font-medium"
-            onClick={() => setShowFootnotes(true)}
+            onClick={scrollToFootnotes}
             title="Click to view footnotes"
           >
             [{footnoteNumber}]
@@ -47,7 +53,9 @@ export default function PaperDetail({ paper, searchQuery = '' }: PaperDetailProp
           />
         );
       }
-      return part;
+      return (
+        <span key={index}>{part}</span>
+      );
     });
   };
 
@@ -191,24 +199,14 @@ export default function PaperDetail({ paper, searchQuery = '' }: PaperDetailProp
 
             {/* Footnotes Section */}
             {paper.footnotes && paper.footnotes.length > 0 && (
-              <section className="border-t border-gray-200 pt-6 sm:pt-8">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-6 gap-4">
-                  <h3 className="text-lg sm:text-xl font-semibold text-gray-800">
-                    References
-                  </h3>
-                  <button
-                    onClick={() => setShowFootnotes(!showFootnotes)}
-                    className="text-sm text-blue-600 hover:text-blue-800 font-medium transition-colors px-4 py-2 border border-blue-200 rounded-lg hover:bg-blue-50 self-start sm:self-auto"
-                  >
-                    {showFootnotes ? 'Hide' : 'Show'} References
-                  </button>
-                </div>
+              <section id="footnotes-section" className="border-t border-gray-200 pt-6 sm:pt-8">
+                <h3 className="text-lg sm:text-xl font-semibold text-gray-800 mb-4 sm:mb-6">
+                  References
+                </h3>
                 
-                {showFootnotes && (
-                  <div className="space-y-3 sm:space-y-4">
-                    {renderHighlightedFootnotes(paper.footnotes)}
-                  </div>
-                )}
+                <div className="space-y-3 sm:space-y-4">
+                  {renderHighlightedFootnotes(paper.footnotes)}
+                </div>
               </section>
             )}
           </div>

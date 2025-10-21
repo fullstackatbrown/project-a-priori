@@ -8,6 +8,8 @@ export async function GET(request: NextRequest) {
     const limit = parseInt(searchParams.get('limit') || '10');
     const skip = parseInt(searchParams.get('skip') || '0');
 
+    console.log('Papers API called with params:', { search, limit, skip });
+
     let cosmicResponse;
     
     if (search) {
@@ -18,15 +20,30 @@ export async function GET(request: NextRequest) {
 
     const papers = cosmicResponse.objects.map(transformCosmicPaper);
 
+    console.log('Returning papers:', { count: papers.length, total: cosmicResponse.total });
+
     return NextResponse.json({
       papers,
       total: cosmicResponse.total,
       hasMore: skip + limit < cosmicResponse.total
     });
   } catch (error) {
-    console.error('API Error:', error);
+    console.error('Papers API Error:', error);
+    console.error('Error details:', {
+      message: error.message,
+      stack: error.stack,
+      name: error.name
+    });
+    
     return NextResponse.json(
-      { error: 'Failed to fetch papers' },
+      { 
+        error: 'Failed to fetch papers',
+        details: error.message,
+        debug: {
+          hasBucketSlug: !!process.env.BUCKET_SLUG,
+          hasReadKey: !!process.env.BUCKET_READ_KEY
+        }
+      },
       { status: 500 }
     );
   }
