@@ -1,32 +1,46 @@
 "use client";
-import { useState } from 'react';
-import Link from 'next/link';
-import { highlightSearchTerms } from '../../utils/fuzzySearch';
-import { PaperDetailProps } from '../../types/paper';
+import { useState } from "react";
+import Link from "next/link";
+import { highlightSearchTerms } from "../../utils/fuzzySearch";
+import { PaperDetailProps } from "../../types/paper";
 
-export default function PaperDetail({ paper, searchQuery = '' }: PaperDetailProps) {
-  // Function to scroll to footnotes section
-  const scrollToFootnotes = () => {
-    const footnotesSection = document.getElementById('footnotes-section');
+export default function PaperDetail({
+  paper,
+  searchQuery = "",
+}: PaperDetailProps) {
+  const [highlightedFootnote, setHighlightedFootnote] = useState<number | null>(
+    null
+  );
+
+  // Function to scroll to footnotes section and highlight specific footnote
+  const scrollToFootnotes = (footnoteNumber: number) => {
+    const footnotesSection = document.getElementById("footnotes-section");
     if (footnotesSection) {
-      footnotesSection.scrollIntoView({ behavior: 'smooth' });
+      footnotesSection.scrollIntoView({ behavior: "smooth" });
+
+      // Highlight the specific footnote
+      setHighlightedFootnote(footnoteNumber);
+
+      // Remove highlight after 5 seconds
+      setTimeout(() => {
+        setHighlightedFootnote(null);
+      }, 1500);
     }
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
+    return new Date(dateString).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
     });
   };
-
 
   // Function to render content with footnote references and search highlighting
   const renderContentWithFootnotes = (text: string) => {
     // Split text by footnote markers like [1], [2], etc.
     const parts = text.split(/(\[\d+\])/g);
-    
+
     return parts.map((part, index) => {
       const footnoteMatch = part.match(/\[(\d+)\]/);
       if (footnoteMatch) {
@@ -35,7 +49,7 @@ export default function PaperDetail({ paper, searchQuery = '' }: PaperDetailProp
           <sup
             key={index}
             className="text-blue-600 hover:text-blue-800 cursor-pointer font-medium"
-            onClick={scrollToFootnotes}
+            onClick={() => scrollToFootnotes(footnoteNumber)}
             title="Click to view footnotes"
           >
             [{footnoteNumber}]
@@ -45,39 +59,46 @@ export default function PaperDetail({ paper, searchQuery = '' }: PaperDetailProp
       // Apply search highlighting to non-footnote text
       if (searchQuery.trim()) {
         return (
-          <span 
+          <span
             key={index}
-            dangerouslySetInnerHTML={{ 
-              __html: highlightSearchTerms(part, searchQuery) 
+            dangerouslySetInnerHTML={{
+              __html: highlightSearchTerms(part, searchQuery),
             }}
           />
         );
       }
-      return (
-        <span key={index}>{part}</span>
-      );
+      return <span key={index}>{part}</span>;
     });
   };
 
   // Function to highlight search terms in footnotes
   const renderHighlightedFootnotes = (footnotes: typeof paper.footnotes) => {
     if (!footnotes) return null;
-    
-    return footnotes.map((footnote) => (
-      <div key={footnote.id} className="flex gap-3">
-        <span className="text-blue-600 font-medium text-sm min-w-[2rem]">
-          [{footnote.id}]
-        </span>
-        <p 
-          className="text-gray-700 text-sm leading-relaxed"
-          dangerouslySetInnerHTML={{ 
-            __html: searchQuery.trim() 
-              ? highlightSearchTerms(footnote.content, searchQuery)
-              : footnote.content
-          }}
-        />
-      </div>
-    ));
+
+    return footnotes.map((footnote) => {
+      const isHighlighted = Number(highlightedFootnote) === Number(footnote.id);
+
+      return (
+        <div
+          key={footnote.id}
+          className={`flex p-2 rounded-lg transition-all duration-500 ${
+            isHighlighted ? "bg-yellow-200 shadow-lg" : "hover:bg-gray-100"
+          }`}
+        >
+          <span className="text-blue-600 font-medium text-sm min-w-[2rem]">
+            [{footnote.id}]
+          </span>
+          <p
+            className="text-gray-700 text-sm leading-relaxed"
+            dangerouslySetInnerHTML={{
+              __html: searchQuery.trim()
+                ? highlightSearchTerms(footnote.content, searchQuery)
+                : footnote.content,
+            }}
+          />
+        </div>
+      );
+    });
   };
 
   return (
@@ -85,12 +106,22 @@ export default function PaperDetail({ paper, searchQuery = '' }: PaperDetailProp
       {/* Back Navigation */}
       <div className="bg-white border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <Link 
+          <Link
             href="/papers"
             className="inline-flex items-center text-sm text-gray-600 hover:text-gray-900 transition-colors"
           >
-            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            <svg
+              className="w-4 h-4 mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M15 19l-7-7 7-7"
+              />
             </svg>
             Back to Papers
           </Link>
@@ -113,18 +144,22 @@ export default function PaperDetail({ paper, searchQuery = '' }: PaperDetailProp
           <div className="p-6 sm:p-8 lg:p-12">
             {/* Header */}
             <header className="mb-8">
-              <h1 
+              <h1
                 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-6 leading-tight"
-                dangerouslySetInnerHTML={{ 
-                  __html: searchQuery.trim() ? highlightSearchTerms(paper.title, searchQuery) : paper.title 
+                dangerouslySetInnerHTML={{
+                  __html: searchQuery.trim()
+                    ? highlightSearchTerms(paper.title, searchQuery)
+                    : paper.title,
                 }}
               />
-              
+
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between text-gray-600 mb-6">
-                <p 
+                <p
                   className="text-lg sm:text-xl font-medium"
-                  dangerouslySetInnerHTML={{ 
-                    __html: searchQuery.trim() ? `By ${highlightSearchTerms(paper.author, searchQuery)}` : `By ${paper.author}`
+                  dangerouslySetInnerHTML={{
+                    __html: searchQuery.trim()
+                      ? `By ${highlightSearchTerms(paper.author, searchQuery)}`
+                      : `By ${paper.author}`,
                   }}
                 />
                 <div className="flex flex-col sm:items-end mt-2 sm:mt-0">
@@ -156,12 +191,16 @@ export default function PaperDetail({ paper, searchQuery = '' }: PaperDetailProp
 
             {/* Abstract */}
             <section className="mb-8">
-              <h2 className="text-xl sm:text-2xl font-semibold text-gray-800 mb-4">Abstract</h2>
+              <h2 className="text-xl sm:text-2xl font-semibold text-gray-800 mb-4">
+                Abstract
+              </h2>
               <div className="bg-gray-50 p-4 sm:p-6 rounded-lg">
-                <p 
+                <p
                   className="text-gray-700 leading-relaxed text-base sm:text-lg italic"
-                  dangerouslySetInnerHTML={{ 
-                    __html: searchQuery.trim() ? highlightSearchTerms(paper.abstract, searchQuery) : paper.abstract 
+                  dangerouslySetInnerHTML={{
+                    __html: searchQuery.trim()
+                      ? highlightSearchTerms(paper.abstract, searchQuery)
+                      : paper.abstract,
                   }}
                 />
               </div>
@@ -177,7 +216,9 @@ export default function PaperDetail({ paper, searchQuery = '' }: PaperDetailProp
             {/* Images */}
             {paper.images && paper.images.length > 0 && (
               <section className="mb-8">
-                <h3 className="text-lg sm:text-xl font-semibold text-gray-800 mb-4">Images</h3>
+                <h3 className="text-lg sm:text-xl font-semibold text-gray-800 mb-4">
+                  Images
+                </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
                   {paper.images.map((image) => (
                     <div key={image.id} className="space-y-2">
@@ -199,14 +240,15 @@ export default function PaperDetail({ paper, searchQuery = '' }: PaperDetailProp
 
             {/* Footnotes Section */}
             {paper.footnotes && paper.footnotes.length > 0 && (
-              <section id="footnotes-section" className="border-t border-gray-200 pt-6 sm:pt-8">
+              <section
+                id="footnotes-section"
+                className="border-t border-gray-200 pt-6 sm:pt-8"
+              >
                 <h3 className="text-lg sm:text-xl font-semibold text-gray-800 mb-4 sm:mb-6">
                   References
                 </h3>
-                
-                <div className="space-y-3 sm:space-y-4">
-                  {renderHighlightedFootnotes(paper.footnotes)}
-                </div>
+
+                <div>{renderHighlightedFootnotes(paper.footnotes)}</div>
               </section>
             )}
           </div>
