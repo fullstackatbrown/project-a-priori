@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { highlightSearchTerms } from "../../utils/fuzzySearch";
 import { PaperDetailProps } from "../../types/paper";
 
@@ -28,46 +30,57 @@ export default function PaperDetail({
     }
   };
 
+  // Function to process footnote references in text
+  const processFootnotes = (children: any) => {
+    if (typeof children === "string") {
+      const parts = children.split(/(\[\d+\])/g);
+      return parts.map((part, index) => {
+        const footnoteMatch = part.match(/\[(\d+)\]/);
+        if (footnoteMatch) {
+          const footnoteNumber = parseInt(footnoteMatch[1]);
+          return (
+            <sup
+              key={index}
+              className="text-blue-600 hover:text-blue-800 cursor-pointer font-medium"
+              onClick={() => scrollToFootnotes(footnoteNumber)}
+              title="Click to view footnotes"
+            >
+              [{footnoteNumber}]
+            </sup>
+          );
+        }
+        return part;
+      });
+    }
+    
+    // If children is an array (from ReactMarkdown), process each element
+    if (Array.isArray(children)) {
+      return children.map((child, index) => {
+        if (typeof child === 'string') {
+          return processFootnotes(child);
+        }
+        // If it's a React element, recursively process its children
+        if (child && typeof child === 'object' && child.props && child.props.children) {
+          return {
+            ...child,
+            props: {
+              ...child.props,
+              children: processFootnotes(child.props.children)
+            }
+          };
+        }
+        return child;
+      });
+    }
+    
+    return children;
+  };
+
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("en-US", {
       year: "numeric",
       month: "long",
       day: "numeric",
-    });
-  };
-
-  // Function to render content with footnote references and search highlighting
-  const renderContentWithFootnotes = (text: string) => {
-    // Split text by footnote markers like [1], [2], etc.
-    const parts = text.split(/(\[\d+\])/g);
-
-    return parts.map((part, index) => {
-      const footnoteMatch = part.match(/\[(\d+)\]/);
-      if (footnoteMatch) {
-        const footnoteNumber = parseInt(footnoteMatch[1]);
-        return (
-          <sup
-            key={index}
-            className="text-blue-600 hover:text-blue-800 cursor-pointer font-medium"
-            onClick={() => scrollToFootnotes(footnoteNumber)}
-            title="Click to view footnotes"
-          >
-            [{footnoteNumber}]
-          </sup>
-        );
-      }
-      // Apply search highlighting to non-footnote text
-      if (searchQuery.trim()) {
-        return (
-          <span
-            key={index}
-            dangerouslySetInnerHTML={{
-              __html: highlightSearchTerms(part, searchQuery),
-            }}
-          />
-        );
-      }
-      return <span key={index}>{part}</span>;
     });
   };
 
@@ -88,14 +101,17 @@ export default function PaperDetail({
           <span className="text-blue-600 font-medium text-sm min-w-[2rem]">
             [{footnote.id}]
           </span>
-          <p
-            className="text-gray-700 text-sm leading-relaxed"
-            dangerouslySetInnerHTML={{
-              __html: searchQuery.trim()
-                ? highlightSearchTerms(footnote.content, searchQuery)
-                : footnote.content,
-            }}
-          />
+          <p className="text-gray-700 text-sm leading-relaxed">
+            {searchQuery.trim() ? (
+              <span
+                dangerouslySetInnerHTML={{
+                  __html: highlightSearchTerms(footnote.content, searchQuery),
+                }}
+              />
+            ) : (
+              footnote.content
+            )}
+          </p>
         </div>
       );
     });
@@ -195,21 +211,68 @@ export default function PaperDetail({
                 Abstract
               </h2>
               <div className="bg-gray-50 p-4 sm:p-6 rounded-lg">
-                <p
-                  className="text-gray-700 leading-relaxed text-base sm:text-lg italic"
-                  dangerouslySetInnerHTML={{
-                    __html: searchQuery.trim()
-                      ? highlightSearchTerms(paper.abstract, searchQuery)
-                      : paper.abstract,
-                  }}
-                />
+                <p className="text-gray-700 leading-relaxed text-base sm:text-lg italic">
+                  {searchQuery.trim() ? (
+                    <span
+                      dangerouslySetInnerHTML={{
+                        __html: highlightSearchTerms(
+                          paper.abstract,
+                          searchQuery
+                        ),
+                      }}
+                    />
+                  ) : (
+                    paper.abstract
+                  )}
+                </p>
               </div>
             </section>
 
             {/* Content */}
             <section className="mb-8">
-              <div className="prose prose-base sm:prose-lg lg:prose-xl max-w-none text-gray-800 leading-relaxed">
-                {renderContentWithFootnotes(paper.content)}
+              <div className="prose prose-base sm:prose-lg lg:prose-xl max-w-none text-gray-800 leading-relaxed prose-headings:text-gray-900 prose-headings:font-bold prose-h1:text-3xl prose-h2:text-2xl prose-h3:text-xl prose-ul:list-disc prose-ol:list-decimal prose-li:marker:text-gray-600 prose-p:mb-4 prose-p:leading-relaxed">
+                <ReactMarkdown 
+                  remarkPlugins={[remarkGfm]}
+                  components={{
+                    h1: ({ children, ...props }) => (
+                      <h1 className="text-3xl font-bold text-gray-900 mb-6 mt-8" {...props}>
+                        {processFootnotes(children)}
+                      </h1>
+                    ),
+                    h2: ({ children, ...props }) => (
+                      <h2 className="text-2xl font-bold text-gray-900 mb-4 mt-6" {...props}>
+                        {processFootnotes(children)}
+                      </h2>
+                    ),
+                    h3: ({ children, ...props }) => (
+                      <h3 className="text-xl font-bold text-gray-900 mb-3 mt-5" {...props}>
+                        {processFootnotes(children)}
+                      </h3>
+                    ),
+                    ul: ({ children, ...props }) => (
+                      <ul className="list-disc list-inside mb-4 space-y-2" {...props}>
+                        {children}
+                      </ul>
+                    ),
+                    ol: ({ children, ...props }) => (
+                      <ol className="list-decimal list-inside mb-4 space-y-2" {...props}>
+                        {children}
+                      </ol>
+                    ),
+                    li: ({ children, ...props }) => (
+                      <li className="text-gray-800 leading-relaxed" {...props}>
+                        {processFootnotes(children)}
+                      </li>
+                    ),
+                    p: ({ children, ...props }) => (
+                      <p className="mb-4 text-gray-800 leading-relaxed" {...props}>
+                        {processFootnotes(children)}
+                      </p>
+                    ),
+                  }}
+                >
+                  {paper.content}
+                </ReactMarkdown>
               </div>
             </section>
 
