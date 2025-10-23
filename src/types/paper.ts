@@ -1,5 +1,5 @@
 export interface Footnote {
-  id: number;
+  id?: number;
   content: string;
 }
 
@@ -14,7 +14,7 @@ export interface Paper {
   id: string;
   title: string;
   author: string;
-  abstract: string;
+  abstract?: string;
   content: string;
   publishedDate: string;
   updatedDate?: string;
@@ -27,10 +27,8 @@ export interface Paper {
 
 export interface PaperCardProps {
   paper: Paper;
-  searchQuery?: string;
 }
 
 export interface PaperDetailProps {
   paper: Paper;
-  searchQuery?: string;
 }
