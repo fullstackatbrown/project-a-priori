@@ -1,24 +1,36 @@
 "use client"; 
 import cosmic from '@/cosmic/client';
-<<<<<<< Updated upstream
-=======
+import Journal from "../../components/Journal"; 
+import { JournalTopic } from '../../components/Journal';
+
+// sample file for now 
+const sampleJournals = [{
+  year: 2024, 
+  title: "Sample Title",
+  topics: [JournalTopic.Epistemology, JournalTopic.Logic, JournalTopic.Ethics],
+  authors: ["John Doe", "Jane Doe"], 
+  description: "Sample Description",
+  filepath: "../../../public/journals/blank.pdf", 
+  featured: false,
+  expanded: true 
+}]; 
 
 // We want to search journal publication date, topics, and authors
->>>>>>> Stashed changes
 
 export default function Journals() {
   return (
     <main className="font-serif min-h-screen bg-white text-gray-900 p-8">
       <div className="max-w-4xl mx-auto space-y-10">
         {/* Header */}
-        <header className="flex items-center">
-          <div className="flex flex-row gap-3">
-            <div>
-              <h1 className="text-4xl font-bold mb-2">A Priori — Journals</h1>
-              <p className="text-gray-600"> Explore current and past issues of 
-                A Priori.</p>
-            </div>
-            <div className="flex items-center w-full h-fit 
+        <header className="text-center">
+          <div>
+            <h1 className="text-4xl font-bold mb-2">A Priori — Journals</h1>
+            <p className="text-gray-600"> Explore current and past issues of 
+              A Priori.</p>
+          </div>
+        </header>
+
+        <div className="flex items-center w-3/4 h-fit 
               border-1 border-gray-300 bg-gray-300 rounded-md">
               <svg
                 className="w-6 bg-gray-300 h-full" 
@@ -36,8 +48,6 @@ export default function Journals() {
                 id="query"
               />
             </div>
-          </div>
-        </header>
 
         {/* Featured Edition (placeholder) */}
         <section className="bg-gray-100 rounded-xl p-6 shadow">
@@ -58,11 +68,19 @@ export default function Journals() {
         {/* Other Editions (placeholder) */}
         <section>
           <h2 className="text-2xl font-semibold mb-4">Past Editions</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {/* Add editions here later */}
-            <div className="border rounded-lg p-4 text-gray-500 text-sm">
-              No editions available yet.
-            </div>
+          <div className="columns-1">
+            {sampleJournals.map((journal) => (
+              <Journal
+                year={journal.year}
+                title={journal.title}
+                authors={journal.authors}
+                description={journal.description}
+                filepath={journal.filepath}
+                featured={journal.featured}
+                expanded={journal.expanded}
+                topics={journal.topics}
+              />
+            ))}
           </div>
         </section>
       </div>
