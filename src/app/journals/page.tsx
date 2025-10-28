@@ -87,7 +87,6 @@ export default function Journals() {
           </div>
         </section>
 
-        {/* Other Editions (placeholder) */}
         <section>
           <h2 className="text-2xl font-semibold mb-4">Past Editions</h2>
           <div className="grid gap-4 sm:grid-cols-2">
