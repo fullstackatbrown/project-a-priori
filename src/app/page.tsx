@@ -1,5 +1,4 @@
 import cosmic from '@/cosmic/client';
-import ContactInfo from '@/components/about/ContactInfo';
 
 interface Paper {
   id: string;
