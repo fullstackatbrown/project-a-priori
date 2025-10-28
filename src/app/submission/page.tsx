@@ -1,12 +1,8 @@
 import Header from "@/components/submission/Header";
 import FormEmbed from "@/components/submission/FormEmbed";
-import { createBucketClient } from "@cosmicjs/sdk";
+import cosmic from '@/cosmic/client';
 
 export default async function Submission() {
-  const cosmic = createBucketClient({
-    bucketSlug: process.env.BUCKET_SLUG!,
-    readKey: process.env.BUCKET_READ_KEY!,
-  });
 
   const { object } = await cosmic.objects
     .findOne({
