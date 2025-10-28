@@ -1,12 +1,49 @@
-"use client"; 
+"use client";
 import cosmic from '@/cosmic/client';
-<<<<<<< Updated upstream
-=======
+import React from 'react';
 
 // We want to search journal publication date, topics, and authors
->>>>>>> Stashed changes
+
+
+async function fetchVolumes() {
+  try {
+    const { objects } = await cosmic.objects
+      .find({ type: "Journals" })
+      .props("slug,title,metadata") 
+      .depth(1)
+      .sort("metadata.date");
+
+    return (objects || []).map((obj: any) => ({
+      title: obj.title,
+      slug: obj.slug,
+      volumeNumber: obj.metadata?.volume,
+      date: obj.metadata?.date,
+      pdf: obj.metadata?.pdf,
+    }));
+  } catch (error) {
+    console.error("Error fetching volumes:", error);
+    return [];
+  }
+}
+
+
+function getMostRecentVolume(volumes: any[] = []) {
+  if (volumes.length === 0) return null; // handle empty array safely
+
+  return volumes.reduce((latest, current) => {
+    const latestDate = new Date(latest.date);
+    const currentDate = new Date(current.date);
+    return currentDate > latestDate ? current : latest;
+  });
+}
 
 export default function Journals() {
+  const [volumes, setVolumes] = React.useState<any[]>([]);
+  const mostRecentVolume = getMostRecentVolume();
+
+  React.useEffect(() => {
+    fetchVolumes().then(setVolumes);
+  }, []);
   return (
     <main className="font-serif min-h-screen bg-white text-gray-900 p-8">
       <div className="max-w-4xl mx-auto space-y-10">
@@ -18,36 +55,31 @@ export default function Journals() {
               <p className="text-gray-600"> Explore current and past issues of 
                 A Priori.</p>
             </div>
-            <div className="flex items-center w-full h-fit 
-              border-1 border-gray-300 bg-gray-300 rounded-md">
-              <svg
-                className="w-6 bg-gray-300 h-full" 
-                fill = "none"
-                stroke = "#6e6e6eff"
-                strokeWidth="32"
-                viewBox="0 0 512 512">
-                <path d="M221.09,64A157.09,157.09,0,1,0,378.18,221.09,157.1,157.1,0,0,0,221.09,64Z"/>
-                <line x1="338.29" y1="338.29" x2="448" y2="448"></line>
-              </svg>
-              <input 
-                className="w-full p-1 bg-white rounded-tr-md rounded-br-md"
-                type="text"
-                placeholder="Search by publication date, topic, authors and more..."
-                id="query"
-              />
-            </div>
           </div>
         </header>
 
         {/* Featured Edition (placeholder) */}
+        {/* Using the most recent volume as featured edition */}
         <section className="bg-gray-100 rounded-xl p-6 shadow">
           <h2 className="text-2xl font-semibold mb-2">Featured Edition</h2>
           <p className="text-sm text-gray-600 mb-4">
             Details about the newest issue will appear here.
+            {mostRecentVolume && (
+              <span>
+                <br />
+                <strong>Volume:</strong> {mostRecentVolume.volumeNumber}
+                <br />
+                <strong>Publication Date:</strong> {mostRecentVolume.date}
+              </span>
+            )}
           </p>
           <div className="flex gap-3">
             <button
-              onClick={() => window.open("#", "_blank")}
+              onClick={() => {
+                if (mostRecentVolume?.pdf) {
+                  window.open(mostRecentVolume.pdf, '_blank');
+                }
+              }}
               className="px-4 py-2 bg-black text-white rounded-md text-sm"
             >
               Read Edition
@@ -61,7 +93,15 @@ export default function Journals() {
           <div className="grid gap-4 sm:grid-cols-2">
             {/* Add editions here later */}
             <div className="border rounded-lg p-4 text-gray-500 text-sm">
-              No editions available yet.
+              {volumes && (
+                volumes.map((volume) => (
+                  <div key={volume.slug} className="mb-2">
+                    <h3 className="font-semibold">{volume.title}</h3>
+                    <p>Volume: {volume.volumeNumber}</p>
+                    <p>Date: {volume.date}</p>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </section>
