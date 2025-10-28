@@ -2,6 +2,7 @@
 import cosmic from '@/cosmic/client';
 import Journal from "../../components/Journal"; 
 import { JournalTopic } from '../../components/Journal';
+import { createBucketClient } from '@cosmicjs/sdk';
 
 // sample file for now 
 const sampleJournals = [{
@@ -10,14 +11,14 @@ const sampleJournals = [{
   topics: [JournalTopic.Epistemology, JournalTopic.Logic, JournalTopic.Ethics],
   authors: ["John Doe", "Jane Doe"], 
   description: "Sample Description",
-  filepath: "../../../public/journals/blank.pdf", 
-  featured: false,
-  expanded: true 
+  filepath: "../../../public/journals/blank.pdf",
+  expanded: true
 }]; 
 
 // We want to search journal publication date, topics, and authors
 
-export default function Journals() {
+export default async function Journals() {
+
   return (
     <main className="font-serif min-h-screen bg-white text-gray-900 p-8">
       <div className="max-w-4xl mx-auto space-y-10">
@@ -65,7 +66,6 @@ export default function Journals() {
           </div>
         </section>
 
-        {/* Other Editions (placeholder) */}
         <section>
           <h2 className="text-2xl font-semibold mb-4">Past Editions</h2>
           <div className="columns-1">
@@ -76,9 +76,8 @@ export default function Journals() {
                 authors={journal.authors}
                 description={journal.description}
                 filepath={journal.filepath}
-                featured={journal.featured}
-                expanded={journal.expanded}
                 topics={journal.topics}
+                expanded={journal.expanded}
               />
             ))}
           </div>

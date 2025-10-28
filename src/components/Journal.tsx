@@ -1,9 +1,11 @@
+import { useState } from 'react'; 
+
 export enum JournalTopic {
     Aesthetics,
-     Epistemology,
-     Ethics,
-     Logic,
-     Metaphysics
+    Epistemology,
+    Ethics,
+    Logic,
+    Metaphysics
 };
 
 interface JournalProps {
@@ -13,8 +15,7 @@ interface JournalProps {
     topics: JournalTopic[],
     authors: string[],
     filepath: string, 
-    featured: boolean, 
-    expanded: boolean
+    expanded: boolean 
 }
 
 export default function Journal({
@@ -23,19 +24,30 @@ export default function Journal({
     description, 
     topics, 
     authors, 
-    filepath, 
-    featured,
+    filepath,
     expanded
 }: JournalProps) {
+    const [isExpanded, setIsExpanded] = useState(expanded);
+
+    const handleExpansion = () => {
+        setIsExpanded((prev) => !prev);
+    };
+
     return(
         <article className="w-full shadow rounded-xl p-6">
-            <header>
-                <button onClick={() => window.open("#", "_blank")}>
-                    <h2 className="text-2xl font-semibold mb-2">
-                        {year} Edition: {title}
-                    </h2>
-                </button>
-            </header>
+            <button onClick={handleExpansion}>
+                <header>
+                    <button onClick={() => window.open("#", "_blank")}>
+                        <h2 className="text-2xl font-semibold mb-2">
+                            {year} Edition: {title}
+                        </h2>
+                    </button>
+                </header>
+
+                {isExpanded && 
+                    <p className="text-sm text-gray-600 mb-4">{description}</p>
+                }
+            </button>
         </article>
     );
 }
