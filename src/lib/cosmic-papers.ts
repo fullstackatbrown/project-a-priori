@@ -85,7 +85,7 @@ export async function searchPapers(
         type: "papers",
         $or: [
           { title: { $regex: query, $options: "i" } },
-          { "metadata.tags": { $regex: query, $options: "i" } }
+          { "metadata.tags": { $regex: query, $options: "i" } },
         ],
       })
       .limit(limit)
@@ -94,8 +94,7 @@ export async function searchPapers(
 
     return response;
   } catch (error) {
-    console.error("Error searching papers:", error);
-    throw new Error("Failed to search papers");
+    return { objects: [], total: 0 };
   }
 }
 
