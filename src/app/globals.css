@@ -4,12 +4,20 @@
   --background: #FFFAF3;
   --foreground: #1F1412;
   --divider: #C7C3BE;
+  --primary-bright: #ED3B1C;
+  --primary-mid: #F69B89;
+  --primary-light: #F6D0C9;
+  --secondary: #382B29;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-divider: var(--divider);
+  --color-primary-bright: var(--primary-bright);
+  --color-primary-mid: var(--primary-mid);
+  --color-primary-light: var(--primary-light);
+  --color-secondary: var(--secondary);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

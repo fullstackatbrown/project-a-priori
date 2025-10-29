@@ -18,6 +18,16 @@ export default function Navbar() {
     setCurrentDate(formattedDate);
   }, []);
 
+  const colors = [
+    { name: "Background", class: "bg-background" },
+    { name: "Foreground", class: "bg-foreground" },
+    { name: "Divider", class: "bg-divider" },
+    { name: "Primary Bright", class: "bg-primary-bright" },
+    { name: "Primary Mid", class: "bg-primary-mid" },
+    { name: "Primary Light", class: "bg-primary-light" },
+    { name: "Secondary", class: "bg-secondary" },
+  ];
+
   return (
     <nav className="mx-10 py-3 pt-5 text-center border-b border-divider">
       <div className="md:flex justify-end mr-4">{currentDate}</div>
@@ -81,6 +91,23 @@ export default function Navbar() {
           </div>
         )}
       </div>
+
+      {/* Remove later */}
+
+      {/*<div className="p-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
+      {colors.map((color) => (
+        <div
+          key={color.name}
+          className="rounded-2xl overflow-hidden border shadow-sm"
+        >
+          <div className={`h-24 ${color.class}`} />
+          <div className="p-3 text-center text-sm">
+            <p className="font-medium">{color.name}</p>
+            <p className="text-xs text-gray-500">{color.class}</p>
+          </div>
+        </div>
+      ))}
+    </div>*/}
     </nav>
   );
 }
