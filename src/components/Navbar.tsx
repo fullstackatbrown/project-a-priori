@@ -1,28 +1,53 @@
 "use client";
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [currentDate, setCurrentDate] = useState("");
+
+  // Format: Month Day, Year
+
+  useEffect(() => {
+    const now = new Date();
+    const formattedDate = now.toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+    setCurrentDate(formattedDate);
+  }, []);
+
+  const colors = [
+    { name: "Background", class: "bg-background" },
+    { name: "Foreground", class: "bg-foreground" },
+    { name: "Divider", class: "bg-divider" },
+    { name: "Primary Bright", class: "bg-primary-bright" },
+    { name: "Primary Mid", class: "bg-primary-mid" },
+    { name: "Primary Light", class: "bg-primary-light" },
+    { name: "Secondary", class: "bg-secondary" },
+  ];
 
   return (
-    <nav className="bg-white shadow-sm px-6 py-6 text-center border-b border-gray-200">
+    <nav className="mx-10 py-3 pt-5 text-center border-b border-divider">
+      <div className="md:flex justify-end mr-4">{currentDate}</div>
       <div>
         <Link
           href="/"
-          className="block text-4xl font-serif tracking-wide text-gray-900 hover:text-gray-700 transition duration-300"
+          className="border-b border-t py-4 border-divider block font-serif tracking-wide text-foreground hover:text-orange-900 transition duration-300"
         >
-          A Priori
+          <h1 className="text-6xl">A Priori</h1>
+          <p className="text-md">Undergraduate Philosophy Journal</p>
         </Link>
       </div>
 
-      <div className="hidden md:flex justify-center mt-4 space-x-8 text-lg font-light text-gray-700">
-        <Link href="/" className="hover:text-gray-700 transition duration-300">Home</Link>
-        <Link href="/journals" className="hover:text-gray-700 transition duration-300">Journals</Link>
-        <Link href="/papers" className="hover:text-gray-700 transition duration-300">Papers</Link>
-        <Link href="/about" className="hover:text-gray-700 transition duration-300">About</Link>
-        <Link href="/staff" className="hover:text-gray-700 transition duration-300">Staff</Link>
-        <Link href="/submission" className="hover:text-gray-700 transition duration-300">Submission</Link>
+      <div className="hidden md:flex justify-center mt-2 space-x-11 text-lg font-light text-foreground">
+        <Link href="/" className="hover:text-gray-700 transition duration-300">HOME</Link>
+        <Link href="/journals" className="hover:text-gray-700 transition duration-300">JOURNALS</Link>
+        <Link href="/papers" className="hover:text-gray-700 transition duration-300">PAPERS</Link>
+        <Link href="/about" className="hover:text-gray-700 transition duration-300">ABOUT</Link>
+        <Link href="/staff" className="hover:text-gray-700 transition duration-300">STAFF</Link>
+        <Link href="/submission" className="hover:text-gray-700 transition duration-300">SUBMIT</Link>
       </div>
 
       <div className="md:hidden mt-4">
@@ -66,6 +91,23 @@ export default function Navbar() {
           </div>
         )}
       </div>
+
+      {/* Remove later */}
+
+      {/*<div className="p-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
+      {colors.map((color) => (
+        <div
+          key={color.name}
+          className="rounded-2xl overflow-hidden border shadow-sm"
+        >
+          <div className={`h-24 ${color.class}`} />
+          <div className="p-3 text-center text-sm">
+            <p className="font-medium">{color.name}</p>
+            <p className="text-xs text-gray-500">{color.class}</p>
+          </div>
+        </div>
+      ))}
+    </div>*/}
     </nav>
   );
 }
