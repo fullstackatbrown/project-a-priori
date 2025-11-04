@@ -10,12 +10,17 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const search = searchParams.get("search");
     const limit = parseInt(searchParams.get("limit") || "10");
-    const skip = parseInt(searchParams.get("skip") || "0");
+    // Support both 'page' and 'skip' parameters for flexibility
+    const pageParam = searchParams.get("page");
+    const skipParam = searchParams.get("skip");
+    const skip = pageParam 
+      ? (parseInt(pageParam) - 1) * limit 
+      : parseInt(skipParam || "0");
 
     let cosmicResponse;
 
     if (search) {
-      cosmicResponse = await searchPapers(search, limit);
+      cosmicResponse = await searchPapers(search, limit, skip);
     } else {
       cosmicResponse = await getAllPapers(limit, skip);
     }
