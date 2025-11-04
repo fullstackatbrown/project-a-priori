@@ -2,5 +2,32 @@
 import Link from 'next/link';
 
 export default function Footer() {
-  return (<div> This is a footer! </div>);
+  return (<section className="py-16 px-8 bg-[var(--color-secondary)] border-t border-[var(--color-divider)]">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div>
+              <h3 className="font-bold text-lg mb-4 text-[var(--color-background)]">About</h3>
+              <ul className="space-y-2">
+                <li><a href="/about" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">About us</a></li>
+                <li><a href="/publication-schedule" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">Publication schedule</a></li>
+                <li><a href="/past-journals" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">Past journals</a></li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-bold text-lg mb-4 text-[var(--color-background)]">Contact</h3>
+              <ul className="space-y-2">
+                <li><a href="/contact" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">Contact us</a></li>
+                <li><a href="mailto:info@apriori.com" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">Submit your entries!</a></li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-bold text-lg mb-4 text-[var(--color-background)]">Follow Us</h3>
+              <ul className="space-y-2">
+                <li><a href="#" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">Instagram</a></li>
+                <li><a href="#" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">Join the mail list!</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>);
 }
