@@ -77,7 +77,8 @@ export async function getPaperBySlug(
 // Search papers by title and tags
 export async function searchPapers(
   query: string,
-  limit: number = 10
+  limit: number = 10,
+  skip: number = 0
 ): Promise<CosmicResponse> {
   try {
     const response = await cosmic.objects
@@ -89,6 +90,7 @@ export async function searchPapers(
         ],
       })
       .limit(limit)
+      .skip(skip)
       .props("slug,title,metadata,type")
       .depth(1);
 

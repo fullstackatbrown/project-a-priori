@@ -6,6 +6,10 @@ interface Paper {
   slug: string;
   metadata?: {
     synopsis?: string;
+    image?: {
+      url: string;
+      imgix_url?: string;
+    };
   };
 }
 
@@ -20,7 +24,8 @@ export default async function Home() {
         type: 'hero-image',
         limit: 1
       });
-      heroImage = objects[0]?.metadata?.Hero?.url || '';
+      heroImage = objects[0]?.metadata?.hero?.url || '';
+      console.log('Hero image URL:', heroImage);
     } catch (err) {
       console.error('Failed to fetch hero image from Cosmic:', err);
     }
@@ -29,7 +34,7 @@ export default async function Home() {
     // Fetch papers
     const { objects } = await cosmic.objects.find({
       type: 'papers',
-      sort: '-created_at' // Assuming created_at is available
+      sort: '-created_at'
     });
     papers = objects as Paper[];
   } catch (error) {
@@ -62,9 +67,9 @@ export default async function Home() {
 
       {/* Hero Section - Image Bucket */}
       <section className="relative h-96 flex items-center justify-center">
-        <div className="text-center bg-white bg-opacity-80 p-6 rounded-lg">
-          <h1 className="text-4xl font-bold text-black" style={{ textShadow: '2px 2px 4px rgba(255, 255, 255, 0.8)' }}>A Priori</h1>
-          <p className="text-lg text-black" style={{ textShadow: '1px 1px 2px rgba(255, 255, 255, 0.8)' }}>Brown University's Undergraduate Philosophy Journal</p>
+        <div className="text-center bg-white bg-opacity-80 p-6 rounded-lg relative z-10">
+          <h1 className="text-4xl font-bold text-foreground">A Priori</h1>
+          <p className="text-lg text-foreground">Brown University's Undergraduate Philosophy Journal</p>
         </div>
         {/* Hero image */}
         <div className="absolute inset-0" style={{ backgroundImage: heroImage ? `url(${heroImage})` : 'linear-gradient(to right, #FAF0E6, #FFF8DC)', backgroundSize: 'cover', backgroundPosition: 'center', opacity: 0.5 }}></div>
@@ -76,42 +81,21 @@ export default async function Home() {
           <h2 className="text-3xl font-semibold mb-8 text-center">Latest Papers</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {papers.map((paper) => (
-              <div key={paper.id} className="bg-white p-6 rounded-lg shadow-md">
-                <h3 className="text-xl font-medium mb-2">{paper.title}</h3>
-                <p className="text-gray-600 mb-4">{paper.metadata?.synopsis || 'Synopsis not available'}</p>
-                <a href={`/papers/${paper.slug}`} className="text-brown-600 hover:underline">Read More</a>
+              <div key={paper.id} className="bg-white rounded-lg shadow-md overflow-hidden">
+                {paper.metadata?.image?.url && (
+                  <img 
+                    src={paper.metadata.image.url} 
+                    alt={paper.title}
+                    className="w-full h-48 object-cover"
+                  />
+                )}
+                <div className="p-6">
+                  <h3 className="text-xl font-medium mb-2">{paper.title}</h3>
+                  <p className="text-gray-600 mb-4">{paper.metadata?.synopsis || 'Synopsis not available'}</p>
+                  <a href={`/papers/${paper.slug}`} className="text-brown-600 hover:underline">Read More</a>
+                </div>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Footer Section */}
-      <section className="py-16 px-8 bg-custom-brown border-t border-gray-300">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div>
-              <h3 className="font-bold text-lg mb-4 text-amber-100">About</h3>
-              <ul className="space-y-2">
-                <li><a href="/about" className="text-amber-100 hover:text-amber-200">About us</a></li>
-                <li><a href="/publication-schedule" className="text-amber-100 hover:text-amber-200">Publication schedule</a></li>
-                <li><a href="/past-journals" className="text-amber-100 hover:text-amber-200">Past journals</a></li>
-              </ul>
-            </div>
-            <div>
-              <h3 className="font-bold text-lg mb-4 text-amber-100">Contact</h3>
-              <ul className="space-y-2">
-                <li><a href="/contact" className="text-amber-100 hover:text-amber-200">Contact us</a></li>
-                <li><a href="mailto:info@apriori.com" className="text-amber-100 hover:text-amber-200">Submit your entries!</a></li>
-              </ul>
-            </div>
-            <div>
-              <h3 className="font-bold text-lg mb-4 text-amber-100">Follow Us</h3>
-              <ul className="space-y-2">
-                <li><a href="#" className="text-amber-100 hover:text-amber-200">Instragram</a></li>
-                <li><a href="#" className="text-amber-100 hover:text-amber-200">Join the mail list!</a></li>
-              </ul>
-            </div>
           </div>
         </div>
       </section>

@@ -1,6 +1,7 @@
 "use client";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import PaperCard from "../../components/paper/PaperCard";
+import Pagination from "../../components/ui/Pagination";
 import { Paper } from "../../types/paper";
 import PaperSearchPanel from "../../components/paper/PaperSearchPanel";
 import { CosmicPaper, transformCosmicPaper } from "@/lib/cosmic-papers";
@@ -47,82 +48,60 @@ const fallbackPapers: Paper[] = [
 ];
 
 export default function Papers() {
+  const [searchInput, setSearchInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [papers, setPapers] = useState<Paper[]>([]);
   const [loading, setLoading] = useState(true);
   const [displayAdvancedSearch, setDisplayAdvancedSearch] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalPapers, setTotalPapers] = useState(0);
+  const pageSize = 10;
 
-  // Fetch papers from API
-  useEffect(() => {
-    const fetchPapers = async () => {
-      try {
-        setLoading(true);
-        const response = await fetch("/api/papers");
-        if (!response.ok) {
-          throw new Error("Failed to fetch papers");
-        }
-        const data = await response.json();
-        setPapers(data.papers || []);
-      } catch (err) {
-        console.error("Error fetching papers:", err);
-        setError("Failed to load papers");
-        // Fallback to static data
-        setPapers(fallbackPapers);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchPapers();
-  }, []);
-
-  // Search papers function - only called on Enter key press
-  const searchPapers = async (query: string) => {
-    if (!query.trim()) {
-      // Fetch all papers
-      try {
-        setLoading(true);
-        const response = await fetch("/api/papers");
-        if (response.ok) {
-          const data = await response.json();
-          setPapers(data.papers || []);
-        }
-      } catch (err) {
-        console.error("Error fetching papers:", err);
-        setError("Failed to load papers");
-        setPapers(fallbackPapers);
-      } finally {
-        setLoading(false);
-      }
-      return;
-    }
-
+  // Fetch papers from API with pagination
+  const fetchPapers = useCallback(async (page: number = 1, search: string = "") => {
     try {
       setLoading(true);
-      const response = await fetch(
-        `/api/papers?search=${encodeURIComponent(query)}`
-      );
-      if (response.ok) {
-        const data = await response.json();
-        setPapers(data.papers || []);
-      } else {
-        setPapers([]);
+      const params = new URLSearchParams({
+        page: page.toString(),
+        limit: pageSize.toString(),
+      });
+      
+      if (search) {
+        params.append("search", search);
       }
+
+      const response = await fetch(`/api/papers?${params.toString()}`);
+      if (!response.ok) {
+        throw new Error("Failed to fetch papers");
+      }
+      const data = await response.json();
+      setPapers(data.papers || []);
+      setTotalPapers(data.total || 0);
+      setTotalPages(Math.ceil((data.total || 0) / pageSize));
     } catch (err) {
-      console.error("Error searching papers:", err);
-      setError("Search failed");
-      // Fallback to client-side filtering
-      const filtered = fallbackPapers.filter((paper) =>
-        paper.title.toLowerCase().includes(query.toLowerCase()) ||
-        (paper.tags && paper.tags.some(tag => 
-          tag.toLowerCase().includes(query.toLowerCase())
-        ))
-      );
-      setPapers(filtered);
+      console.error("Error fetching papers:", err);
+      setError("Failed to load papers");
+      // Fallback to static data
+      setPapers(fallbackPapers);
+      setTotalPapers(fallbackPapers.length);
+      setTotalPages(1);
     } finally {
       setLoading(false);
     }
+  }, [pageSize]);
+
+  // Initial fetch and when page changes
+  useEffect(() => {
+    fetchPapers(currentPage, searchQuery);
+  }, [currentPage, searchQuery, fetchPapers]);
+
+  // Search papers function - only called on Enter key press or button click
+  const handleSearch = () => {
+    const query = searchInput.trim();
+    setSearchQuery(query);
+    setCurrentPage(1);
   };
 
   const searchPapersAdvanced = async (filters: {
@@ -212,13 +191,14 @@ export default function Papers() {
   // Handle Enter key press in search input
   const handleSearchKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
-      searchPapers(searchQuery);
+      handleSearch();
     }
   };
 
   const clear = () => {
+    setSearchInput("");
     setSearchQuery("");
-    searchPapers("");
+    setCurrentPage(1);
   };
 
   return (
@@ -256,12 +236,12 @@ export default function Papers() {
                 <input
                   type="text"
                   placeholder="Search papers by title..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
                   onKeyPress={handleSearchKeyPress}
                   className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg"
                 />
-                {searchQuery && (
+                {searchInput && (
                   <button
                     onClick={() => {
                       clear();
@@ -285,7 +265,7 @@ export default function Papers() {
                 )}
               </div>
               <button
-                onClick={() => searchPapers(searchQuery)}
+                onClick={handleSearch}
                 disabled={loading}
                 className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed font-medium"
               >
@@ -310,11 +290,41 @@ export default function Papers() {
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {papers.map((paper) => (
-              <PaperCard key={paper.slug || paper.id} paper={paper} />
-            ))}
-          </div>
+          <>
+            {/* Results count */}
+            {!searchQuery && totalPapers > 0 && (
+              <div className="mb-6 text-gray-600">
+                <p>
+                  Showing {Math.min((currentPage - 1) * pageSize + 1, totalPapers)} - {Math.min(currentPage * pageSize, totalPapers)} of {totalPapers} papers
+                </p>
+              </div>
+            )}
+            {searchQuery && papers.length > 0 && (
+              <div className="mb-6 text-gray-600">
+                <p>
+                  Found {papers.length} paper{papers.length !== 1 ? 's' : ''} matching "{searchQuery}"
+                </p>
+              </div>
+            )}
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {papers.map((paper) => (
+                <PaperCard key={paper.slug || paper.id} paper={paper} />
+              ))}
+            </div>
+            
+            {/* Pagination */}
+            {!searchQuery && totalPages > 1 && (
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={(page) => {
+                  setCurrentPage(page);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+              />
+            )}
+          </>
         )}
 
         {papers.length === 0 && searchQuery && !loading && (
