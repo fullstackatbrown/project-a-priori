@@ -110,8 +110,20 @@ export default function Papers() {
     title?: string;
     content?: string;
     dateRange?: { from: string; to: string };
+    anywhere?: string;
     keywords?: string[];
   }) => {
+    const buildTextSearchCondition = (text: string, key: string) => {
+      const words = text.trim().split(' ');
+      const conditions: any[] = [];
+      words.forEach(word => {
+        conditions.push({
+          [key]: { "$regex": word, "$options": "i" }
+        });
+      });
+      return { "$and": conditions };
+    }
+
     try {
       setLoading(true);
       const query: any = {
@@ -120,30 +132,17 @@ export default function Papers() {
       };
       const conditions = [];
       if (filters.title) {
-        conditions.push({
-          "title": { "$regex": filters.title, "$options": "i" }
-        });
+        conditions.push( buildTextSearchCondition(filters.title, "title") );
       }
       if (filters.abstract) {
-        conditions.push({
-          "metadata.abstract": { "$regex": filters.abstract, "$options": "i" }
-        });
+        conditions.push( buildTextSearchCondition(filters.abstract, "metadata.abstract") );
       }
       if (filters.author) {
-        conditions.push({
-          "metadata.author": { "$regex": filters.author, "$options": "i" }
-        });
+        conditions.push( buildTextSearchCondition(filters.author, "metadata.author") );
       }
 
-      // Does not quite work as a user would expect
       if (filters.content) {
-        // For now, e.g. "A B" must appear together instead of "A" .... "B" anywhere
-        conditions.push({
-          "metadata.content": {
-            "$regex": filters.content,
-            "$options": "i"
-          }
-        });
+        conditions.push( buildTextSearchCondition(filters.content, "metadata.content") );
       }
 
       if (filters.dateRange) {
