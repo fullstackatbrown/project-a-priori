@@ -2,6 +2,9 @@
 import { useState, useMemo, useEffect } from "react";
 import PaperCard from "../../components/paper/PaperCard";
 import { Paper } from "../../types/paper";
+import PaperSearchPanel from "../../components/paper/PaperSearchPanel";
+import { CosmicPaper, transformCosmicPaper } from "@/lib/cosmic-papers";
+import cosmic from "@/cosmic/client";
 
 // Fallback data for when Cosmic is not available
 const fallbackPapers: Paper[] = [
@@ -47,6 +50,7 @@ export default function Papers() {
   const [searchQuery, setSearchQuery] = useState("");
   const [papers, setPapers] = useState<Paper[]>([]);
   const [loading, setLoading] = useState(true);
+  const [displayAdvancedSearch, setDisplayAdvancedSearch] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Fetch papers from API
@@ -120,6 +124,90 @@ export default function Papers() {
       setLoading(false);
     }
   };
+
+  const searchPapersAdvanced = async (filters: {
+    author?: string;
+    abstract?: string;
+    title?: string;
+    content?: string;
+    dateRange?: { from: string; to: string };
+    keywords?: string[];
+  }) => {
+    try {
+      setLoading(true);
+      const query: any = {
+        type: "papers",
+        $and: []
+      };
+      const conditions = [];
+      if (filters.title) {
+        conditions.push({
+          "title": { "$regex": filters.title, "$options": "i" }
+        });
+      }
+      if (filters.abstract) {
+        conditions.push({
+          "metadata.abstract": { "$regex": filters.abstract, "$options": "i" }
+        });
+      }
+      if (filters.author) {
+        conditions.push({
+          "metadata.author": { "$regex": filters.author, "$options": "i" }
+        });
+      }
+
+      // Does not quite work as a user would expect
+      if (filters.content) {
+        // For now, e.g. "A B" must appear together instead of "A" .... "B" anywhere
+        conditions.push({
+          "metadata.content": {
+            "$regex": filters.content,
+            "$options": "i"
+          }
+        });
+      }
+
+      // Does not work properly yet
+      if (filters.dateRange) {
+        // published_at looks like "2025-10-21T22:46:29.695Z"
+        const fromDate = new Date(filters.dateRange.from);
+        const toDate = new Date(filters.dateRange.to);
+        fromDate.setUTCHours(0, 0, 0, 0);
+        toDate.setUTCHours(23, 59, 59, 999);
+        conditions.push({
+          "published_at": {
+            "$gte": filters.dateRange.from,
+            "$lte": filters.dateRange.to
+          }
+        });
+      }
+
+      if (filters.keywords && filters.keywords.length > 0) {
+        // This search filters papers that have at least one of the specified keywords
+        conditions.push({
+          "metadata.tags": { "$in": filters.keywords }
+        });
+      }
+
+      if (conditions.length <= 0) {
+        return;
+      }
+
+      query["$and"] = conditions;
+      const res = await cosmic.objects.find(query);
+      const cosmicPapers: CosmicPaper[] = res.objects;
+      const transformedPapers: Paper[] = cosmicPapers.map(transformCosmicPaper);
+      setPapers(transformedPapers);
+    } catch (err) {
+      if ((err as any).status === 404) {
+        setPapers([]);
+        return;
+      }
+      console.error("Error performing advanced search:", err);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   // Handle Enter key press in search input
   const handleSearchKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -203,7 +291,17 @@ export default function Papers() {
               >
                 {loading ? "Searching..." : "Search"}
               </button>
+              <button
+                onClick={() => setDisplayAdvancedSearch(!displayAdvancedSearch)}
+                className="px-6 py-3 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 font-medium"
+              >
+                Advanced Search
+              </button>
             </div>
+          </div>
+
+          <div>
+            {displayAdvancedSearch && (<PaperSearchPanel search={searchPapersAdvanced} />)}
           </div>
         </header>
 
