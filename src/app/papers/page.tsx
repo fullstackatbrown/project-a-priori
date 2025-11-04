@@ -67,7 +67,7 @@ export default function Papers() {
         page: page.toString(),
         limit: pageSize.toString(),
       });
-      
+
       if (search) {
         params.append("search", search);
       }
@@ -146,19 +146,25 @@ export default function Papers() {
         });
       }
 
-      // Does not work properly yet
       if (filters.dateRange) {
-        // published_at looks like "2025-10-21T22:46:29.695Z"
-        const fromDate = new Date(filters.dateRange.from);
-        const toDate = new Date(filters.dateRange.to);
-        fromDate.setUTCHours(0, 0, 0, 0);
-        toDate.setUTCHours(23, 59, 59, 999);
-        conditions.push({
-          "published_at": {
-            "$gte": filters.dateRange.from,
-            "$lte": filters.dateRange.to
-          }
-        });
+        if (filters.dateRange.from) {
+          const fromDate = new Date(filters.dateRange.from);
+          fromDate.setUTCHours(0, 0, 0, 0);
+          conditions.push({
+            "metadata.published_date": {
+              "$gte": fromDate.toISOString()
+            }
+          });
+        }
+        if (filters.dateRange.to) {
+          const toDate = new Date(filters.dateRange.to);
+          toDate.setUTCHours(23, 59, 59, 999);
+          conditions.push({
+            "metadata.published_date": {
+              "$lte": toDate.toISOString()
+            }
+          });
+        }
       }
 
       if (filters.keywords && filters.keywords.length > 0) {
@@ -168,11 +174,10 @@ export default function Papers() {
         });
       }
 
-      if (conditions.length <= 0) {
-        return;
+      if (conditions.length !== 0) {
+        query["$and"] = conditions;
       }
 
-      query["$and"] = conditions;
       const res = await cosmic.objects.find(query);
       const cosmicPapers: CosmicPaper[] = res.objects;
       const transformedPapers: Paper[] = cosmicPapers.map(transformCosmicPaper);
