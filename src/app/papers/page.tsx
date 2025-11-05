@@ -178,9 +178,7 @@ export default function Papers() {
     <div className="font-serif min-h-screen p-8 pb-20 sm:p-20">
       <div className="max-w-6xl mx-auto">
         <header className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">
-            Academic Papers
-          </h1>
+          <h1 className="text-4xl font-bold text-gray-900 mb-4">Our Papers</h1>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
             A collection of scholarly articles exploring the philosophical
             foundations of a priori knowledge, mathematical intuition, and the
