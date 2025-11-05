@@ -7,46 +7,6 @@ import PaperSearchPanel from "../../components/paper/PaperSearchPanel";
 import { CosmicPaper, transformCosmicPaper } from "@/lib/cosmic-papers";
 import cosmic from "@/cosmic/client";
 
-// Fallback data for when Cosmic is not available
-const fallbackPapers: Paper[] = [
-  {
-    id: "1",
-    title: "The Epistemological Foundations of A Priori Knowledge",
-    author: "Dr. Sarah Chen",
-    abstract:
-      "This paper explores the philosophical foundations of a priori knowledge, examining how certain truths can be known independently of experience. We analyze the traditional rationalist approach and consider contemporary challenges to the notion of synthetic a priori judgments.",
-    content:
-      "The question of a priori knowledge has been central to epistemology since the time of Kant. A priori knowledge is typically characterized as knowledge that is independent of experience, yet this characterization raises numerous philosophical puzzles. [1] The traditional distinction between analytic and synthetic judgments, as proposed by Kant, provides a framework for understanding a priori knowledge. [2] However, contemporary philosophers have questioned whether this distinction can be maintained in light of modern developments in logic and mathematics. [3] In this paper, we will examine the current state of the debate and propose a modified account of a priori knowledge that addresses these contemporary challenges. [4]",
-    footnotes: [
-      {
-        id: 1,
-        content:
-          "Kant, Immanuel. Critique of Pure Reason. Translated by Norman Kemp Smith. London: Macmillan, 1929, B1-B10.",
-      },
-      {
-        id: 2,
-        content:
-          "For a detailed analysis of Kant's distinction, see Strawson, P.F. The Bounds of Sense. London: Methuen, 1966, pp. 45-78.",
-      },
-      {
-        id: 3,
-        content:
-          "Quine, W.V.O. 'Two Dogmas of Empiricism.' The Philosophical Review 60, no. 1 (1951): 20-43.",
-      },
-      {
-        id: 4,
-        content:
-          "This modified account draws heavily on the work of BonJour, Laurence. In Defense of Pure Reason. Cambridge: Cambridge University Press, 1998.",
-      },
-    ],
-    publishedDate: "March 15, 2024",
-    thumbnail:
-      "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
-    tags: ["Epistemology", "A Priori Knowledge", "Kant", "Philosophy"],
-    slug: "epistemological-foundations-a-priori-knowledge",
-  },
-];
-
 export default function Papers() {
   const [searchInput, setSearchInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -60,37 +20,40 @@ export default function Papers() {
   const pageSize = 10;
 
   // Fetch papers from API with pagination
-  const fetchPapers = useCallback(async (page: number = 1, search: string = "") => {
-    try {
-      setLoading(true);
-      const params = new URLSearchParams({
-        page: page.toString(),
-        limit: pageSize.toString(),
-      });
+  const fetchPapers = useCallback(
+    async (page: number = 1, search: string = "") => {
+      try {
+        setLoading(true);
+        const params = new URLSearchParams({
+          page: page.toString(),
+          limit: pageSize.toString(),
+        });
 
-      if (search) {
-        params.append("search", search);
-      }
+        if (search) {
+          params.append("search", search);
+        }
 
-      const response = await fetch(`/api/papers?${params.toString()}`);
-      if (!response.ok) {
-        throw new Error("Failed to fetch papers");
+        const response = await fetch(`/api/papers?${params.toString()}`);
+        if (!response.ok) {
+          throw new Error("Failed to fetch papers");
+        }
+        const data = await response.json();
+        setPapers(data.papers || []);
+        setTotalPapers(data.total || 0);
+        setTotalPages(Math.ceil((data.total || 0) / pageSize));
+      } catch (err) {
+        console.error("Error fetching papers:", err);
+        setError("Failed to load papers");
+        // Fallback to static data
+        setPapers([]);
+        setTotalPapers(0);
+        setTotalPages(1);
+      } finally {
+        setLoading(false);
       }
-      const data = await response.json();
-      setPapers(data.papers || []);
-      setTotalPapers(data.total || 0);
-      setTotalPages(Math.ceil((data.total || 0) / pageSize));
-    } catch (err) {
-      console.error("Error fetching papers:", err);
-      setError("Failed to load papers");
-      // Fallback to static data
-      setPapers(fallbackPapers);
-      setTotalPapers(fallbackPapers.length);
-      setTotalPages(1);
-    } finally {
-      setLoading(false);
-    }
-  }, [pageSize]);
+    },
+    [pageSize]
+  );
 
   // Initial fetch and when page changes
   useEffect(() => {
@@ -114,35 +77,41 @@ export default function Papers() {
     keywords?: string[];
   }) => {
     const buildTextSearchCondition = (text: string, key: string) => {
-      const words = text.trim().split(' ');
+      const words = text.trim().split(" ");
       const conditions: any[] = [];
-      words.forEach(word => {
+      words.forEach((word) => {
         conditions.push({
-          [key]: { "$regex": word, "$options": "i" }
+          [key]: { $regex: word, $options: "i" },
         });
       });
-      return { "$and": conditions };
-    }
+      return { $and: conditions };
+    };
 
     try {
       setLoading(true);
       const query: any = {
         type: "papers",
-        $and: []
+        $and: [],
       };
       const conditions = [];
       if (filters.title) {
-        conditions.push( buildTextSearchCondition(filters.title, "title") );
+        conditions.push(buildTextSearchCondition(filters.title, "title"));
       }
       if (filters.abstract) {
-        conditions.push( buildTextSearchCondition(filters.abstract, "metadata.abstract") );
+        conditions.push(
+          buildTextSearchCondition(filters.abstract, "metadata.abstract")
+        );
       }
       if (filters.author) {
-        conditions.push( buildTextSearchCondition(filters.author, "metadata.author") );
+        conditions.push(
+          buildTextSearchCondition(filters.author, "metadata.author")
+        );
       }
 
       if (filters.content) {
-        conditions.push( buildTextSearchCondition(filters.content, "metadata.content") );
+        conditions.push(
+          buildTextSearchCondition(filters.content, "metadata.content")
+        );
       }
 
       if (filters.dateRange) {
@@ -151,8 +120,8 @@ export default function Papers() {
           fromDate.setUTCHours(0, 0, 0, 0);
           conditions.push({
             "metadata.published_date": {
-              "$gte": fromDate.toISOString()
-            }
+              $gte: fromDate.toISOString(),
+            },
           });
         }
         if (filters.dateRange.to) {
@@ -160,8 +129,8 @@ export default function Papers() {
           toDate.setUTCHours(23, 59, 59, 999);
           conditions.push({
             "metadata.published_date": {
-              "$lte": toDate.toISOString()
-            }
+              $lte: toDate.toISOString(),
+            },
           });
         }
       }
@@ -169,7 +138,7 @@ export default function Papers() {
       if (filters.keywords && filters.keywords.length > 0) {
         // This search filters papers that have at least one of the specified keywords
         conditions.push({
-          "metadata.tags": { "$in": filters.keywords }
+          "metadata.tags": { $in: filters.keywords },
         });
       }
 
@@ -190,7 +159,7 @@ export default function Papers() {
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   // Handle Enter key press in search input
   const handleSearchKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -285,7 +254,9 @@ export default function Papers() {
           </div>
 
           <div>
-            {displayAdvancedSearch && (<PaperSearchPanel search={searchPapersAdvanced} />)}
+            {displayAdvancedSearch && (
+              <PaperSearchPanel search={searchPapersAdvanced} />
+            )}
           </div>
         </header>
 
@@ -299,24 +270,28 @@ export default function Papers() {
             {!searchQuery && totalPapers > 0 && (
               <div className="mb-6 text-gray-600">
                 <p>
-                  Showing {Math.min((currentPage - 1) * pageSize + 1, totalPapers)} - {Math.min(currentPage * pageSize, totalPapers)} of {totalPapers} papers
+                  Showing{" "}
+                  {Math.min((currentPage - 1) * pageSize + 1, totalPapers)} -{" "}
+                  {Math.min(currentPage * pageSize, totalPapers)} of{" "}
+                  {totalPapers} papers
                 </p>
               </div>
             )}
             {searchQuery && papers.length > 0 && (
               <div className="mb-6 text-gray-600">
                 <p>
-                  Found {papers.length} paper{papers.length !== 1 ? 's' : ''} matching "{searchQuery}"
+                  Found {papers.length} paper{papers.length !== 1 ? "s" : ""}{" "}
+                  matching "{searchQuery}"
                 </p>
               </div>
             )}
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {papers.map((paper) => (
                 <PaperCard key={paper.slug || paper.id} paper={paper} />
               ))}
             </div>
-            
+
             {/* Pagination */}
             {!searchQuery && totalPages > 1 && (
               <Pagination
