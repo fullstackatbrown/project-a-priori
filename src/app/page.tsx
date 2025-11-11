@@ -1,4 +1,5 @@
 import cosmic from '@/cosmic/client';
+import Link from 'next/link';
 
 interface Paper {
   id: string;
@@ -6,6 +7,7 @@ interface Paper {
   slug: string;
   metadata?: {
     abstract?: string;
+    author?: string;
     image?: {
       url: string;
       imgix_url?: string;
@@ -45,19 +47,19 @@ export default async function Home() {
         id: '1',
         title: 'Paper Title 1',
         slug: 'paper-1',
-        metadata: { abstract: 'Brief abstract of the paper...' }
+        metadata: { abstract: 'Brief abstract of the paper...', author: 'John Doe' }
       },
       {
         id: '2',
         title: 'Paper Title 2',
         slug: 'paper-2',
-        metadata: { abstract: 'Brief abstract of the paper...' }
+        metadata: { abstract: 'Brief abstract of the paper...', author: 'Jane Smith' }
       },
       {
         id: '3',
         title: 'Paper Title 3',
         slug: 'paper-3',
-        metadata: { abstract: 'Brief abstract of the paper...' }
+        metadata: { abstract: 'Brief abstract of the paper...', author: 'Bob Johnson' }
       }
     ];
   }
@@ -81,23 +83,86 @@ export default async function Home() {
           <h2 className="text-3xl font-semibold mb-8 text-center">Latest Papers</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {papers.map((paper) => (
-              <div key={paper.id} className="bg-white rounded-lg shadow-md overflow-hidden">
-                {paper.metadata?.image?.url && (
-                  <img 
-                    src={paper.metadata.image.url} 
-                    alt={paper.title}
-                    className="w-full h-48 object-cover"
-                  />
-                )}
-                <div className="p-6">
-                  <h3 className="text-xl font-medium mb-2">{paper.title}</h3>
-                  {paper.metadata?.abstract && (
-                    <p className="text-gray-600 mb-4">{paper.metadata.abstract}</p>
+              <Link key={paper.id} href={`/papers/${paper.slug}`} className="block">
+                <div className="bg-white rounded-lg overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer">
+                  {paper.metadata?.image?.url && (
+                    <img 
+                      src={paper.metadata.image.url} 
+                      alt={paper.title}
+                      className="w-full h-48 object-cover"
+                    />
                   )}
-                  <a href={`/papers/${paper.slug}`} className="text-brown-600 hover:underline">Read More</a>
+                  <div className="p-6">
+                    <h3 className="text-xl font-medium mb-2">{paper.title}</h3>
+                    {paper.metadata?.author && (
+                      <p className="text-sm text-gray-500 mb-2">{paper.metadata.author}</p>
+                    )}
+                    {paper.metadata?.abstract && (
+                      <p className="text-gray-600 mb-4">{paper.metadata.abstract}</p>
+                    )}
+                  </div>
                 </div>
-              </div>
+              </Link>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Latest Volume Section */}
+      <section className="py-16 px-8" style={{ backgroundColor: 'var(--primary-light)' }}>
+        <div className="max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+            {/* Placeholder Image */}
+            <div className="aspect-square bg-gray-300 rounded-lg flex items-center justify-center">
+              <div className="text-center text-gray-600">
+                <div className="text-6xl mb-4">📖</div>
+                <p className="text-lg">Latest Volume Cover</p>
+              </div>
+            </div>
+            
+            {/* Text Content */}
+            <div className="space-y-4">
+              <h2 className="text-3xl font-semibold text-[#1F1412]">In the latest issue: A Priori Volume VII 2024</h2>
+              <p className="text-lg text-[#1F1412] leading-relaxed">
+                papers/authors...
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Instagram Section */}
+      <section className="py-16 px-8">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-3xl font-semibold mb-8 text-center">From our Instagram</h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {/* Placeholder Instagram posts - replace with actual Instagram API integration */}
+            <div className="aspect-square bg-gray-200 rounded-lg flex items-center justify-center">
+              <div className="text-center text-gray-500">
+                <div className="text-4xl mb-2">📷</div>
+                <p className="text-sm">Instagram Post 1</p>
+              </div>
+            </div>
+            <div className="aspect-square bg-gray-200 rounded-lg flex items-center justify-center">
+              <div className="text-center text-gray-500">
+                <div className="text-4xl mb-2">📷</div>
+                <p className="text-sm">Instagram Post 2</p>
+              </div>
+            </div>
+            <div className="aspect-square bg-gray-200 rounded-lg flex items-center justify-center">
+              <div className="text-center text-gray-500">
+                <div className="text-4xl mb-2">📷</div>
+                <p className="text-sm">Instagram Post 3</p>
+              </div>
+            </div>
+            <div className="aspect-square bg-gray-200 rounded-lg flex items-center justify-center">
+              <div className="text-center text-gray-500">
+                <div className="text-sm">View on Instagram</div>
+                <a href="https://www.instagram.com/aprioriatbrown/" target="_blank" rel="noopener noreferrer" className="text-brown-600 hover:underline text-sm mt-1 block">
+                  @aprioriatbrown
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>
