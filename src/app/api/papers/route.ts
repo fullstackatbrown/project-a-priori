@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   getAllPapers,
   searchPapers,
+  searchPapersAdvanced,
+  AdvancedSearchParams,
   transformCosmicPaper,
 } from "@/lib/cosmic-papers";
 
@@ -9,6 +11,16 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const search = searchParams.get("search");
+    /* advanced search params */
+    const advanced = searchParams.get("advanced");
+    const from = searchParams.get("from");
+    const to = searchParams.get("to");
+    const tags = searchParams.get("tags");
+    const author = searchParams.get("author");
+    const title = searchParams.get("title");
+    const abstract = searchParams.get("abstract");
+    const content = searchParams.get("content");
+    /* advanced search params end */
     const limit = parseInt(searchParams.get("limit") || "10");
     // Support both 'page' and 'skip' parameters for flexibility
     const pageParam = searchParams.get("page");
@@ -19,7 +31,13 @@ export async function GET(request: NextRequest) {
 
     let cosmicResponse;
 
-    if (search) {
+    if (advanced) {
+      cosmicResponse = await searchPapersAdvanced(
+        { from, to, tags, author, title, abstract, content } as AdvancedSearchParams,
+        limit,
+        skip
+      );
+    } else if (search) {
       cosmicResponse = await searchPapers(search, limit, skip);
     } else {
       cosmicResponse = await getAllPapers(limit, skip);
