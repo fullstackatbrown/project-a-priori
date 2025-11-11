@@ -4,12 +4,17 @@ import PaperCard from "../../components/paper/PaperCard";
 import Pagination from "../../components/ui/Pagination";
 import { Paper } from "../../types/paper";
 import PaperSearchPanel from "../../components/paper/PaperSearchPanel";
-import { CosmicPaper, transformCosmicPaper } from "@/lib/cosmic-papers";
+import { 
+  AdvancedSearchParams, 
+  CosmicPaper, 
+  transformCosmicPaper 
+} from "@/lib/cosmic-papers";
 import cosmic from "@/cosmic/client";
 
 export default function Papers() {
   const [searchInput, setSearchInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [advancedSearchQuery, setAdvancedSearchQuery] = useState<AdvancedSearchParams>({});
   const [papers, setPapers] = useState<Paper[]>([]);
   const [loading, setLoading] = useState(true);
   const [displayAdvancedSearch, setDisplayAdvancedSearch] = useState(false);
@@ -21,7 +26,7 @@ export default function Papers() {
 
   // Fetch papers from API with pagination
   const fetchPapers = useCallback(
-    async (page: number = 1, search: string = "") => {
+    async (page: number = 1, search: string = "", advancedSearch: AdvancedSearchParams = {}) => {
       try {
         setLoading(true);
         const params = new URLSearchParams({
@@ -32,7 +37,20 @@ export default function Papers() {
         if (search) {
           params.append("search", search);
         }
-
+        
+        // check if advanced search has any fields set
+        const isAdvancedSearch = Object.values(advancedSearch).some(
+          (value) => value !== undefined && value !== ""
+        );
+        if (isAdvancedSearch) {
+          for (const [key, value] of Object.entries(advancedSearch)) {
+            if (value && value !== "") {
+              params.append(key, value);
+            }
+          }
+          params.append("advanced", "1");
+        }
+        
         const response = await fetch(`/api/papers?${params.toString()}`);
         if (!response.ok) {
           throw new Error("Failed to fetch papers");
@@ -57,7 +75,7 @@ export default function Papers() {
 
   // Initial fetch and when page changes
   useEffect(() => {
-    fetchPapers(currentPage, searchQuery);
+    fetchPapers(currentPage, searchQuery, advancedSearchQuery);
   }, [currentPage, searchQuery, fetchPapers]);
 
   // Search papers function - only called on Enter key press or button click
@@ -255,7 +273,7 @@ export default function Papers() {
 
           <div>
             {displayAdvancedSearch && (
-              <PaperSearchPanel search={searchPapersAdvanced} />
+              <PaperSearchPanel searchQuery={advancedSearchQuery} setSearchQuery={setAdvancedSearchQuery} />
             )}
           </div>
         </header>
