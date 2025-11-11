@@ -31,14 +31,14 @@ export async function GET(request: NextRequest) {
 
     let cosmicResponse;
 
-    if (search) {
-      cosmicResponse = await searchPapers(search, limit, skip);
-    } else if (advanced) {
+    if (advanced) {
       cosmicResponse = await searchPapersAdvanced(
         { from, to, tags, author, title, abstract, content } as AdvancedSearchParams,
         limit,
         skip
       );
+    } else if (search) {
+      cosmicResponse = await searchPapers(search, limit, skip);
     } else {
       cosmicResponse = await getAllPapers(limit, skip);
     }
