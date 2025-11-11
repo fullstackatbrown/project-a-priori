@@ -181,8 +181,14 @@ export async function searchPapersAdvanced(
       .depth(1);
     return response;
   } catch (error) {
+    if (typeof error === "object" && error !== null && "status" in error) {
+      if (error.status === 404) {
+        console.log("No papers found for the given advanced search parameters.");
+        return { objects: [], total: 0 };
+      }
+    }
     console.error("Error fetching papers by advanced search:", error);
-    return { objects: [], total: 0 };
+    throw new Error("Failed to fetch papers by advanced search");
   }
 }
 
