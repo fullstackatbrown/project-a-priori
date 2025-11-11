@@ -37,3 +37,6 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
+## Manage Staff Page using Cosmic
+Check out our [Staff Page Documentation](https://docs.google.com/document/d/1LxmE-6giTYtiusoYid1tC3MpIndvnNoAElv62VlmLOU/edit?usp=sharing)
+
