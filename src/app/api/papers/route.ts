@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
     const advanced = searchParams.get("advanced");
     const from = searchParams.get("from");
     const to = searchParams.get("to");
-    const tags = searchParams.get("tag");
+    const tags = searchParams.get("tags");
     const author = searchParams.get("author");
     const title = searchParams.get("title");
     const abstract = searchParams.get("abstract");

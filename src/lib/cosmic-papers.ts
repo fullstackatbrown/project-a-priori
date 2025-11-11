@@ -167,8 +167,7 @@ export async function searchPapersAdvanced(
   /* tags */
   if (params.tags && params.tags.trim() !== "") {
     // assuming metadata.tags is an json top level array
-    // split by either comma or space
-    const tagsArray = params.tags.trim().split(/[\s,]+/);
+    const tagsArray = params.tags.split(",").map(tag => tag.trim());
     query.$and.push({ "metadata.tags": { $all: tagsArray } });
   }
 
