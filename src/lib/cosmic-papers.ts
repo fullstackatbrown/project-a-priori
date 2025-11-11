@@ -155,12 +155,19 @@ export async function searchPapersAdvanced(
   }
 
   /* text fields */
-  for (const textField of ["author", "title", "abstract", "content"] as const) {
+  for (const textField of ["title", "abstract", "content"] as const) {
     if (params[textField]) {
       // title is not a metadata field
       const key = textField === "title" ? textField : `metadata.${textField}`;
       const condition = buildTextSearchCondition(key, params[textField]);
       query.$and.push(condition);
+    }
+  }
+  if (params.author && params.author.trim() !== "") {
+    const authorArray = params.author.split(",").map(author => author.trim());
+    for (const name of authorArray) {
+      if (name === "") continue;
+      query.$and.push(buildTextSearchCondition("metadata.author", name));
     }
   }
 
@@ -205,6 +212,7 @@ const buildTextSearchCondition = (key: string, queryText: string) => {
   const words = queryText.trim().split(" ");
   const conditions: any[] = [];
   words.forEach((word) => {
+    if (word === "") return;
     conditions.push({
       [key]: { $regex: word, $options: "i" },
     });
