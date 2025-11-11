@@ -5,7 +5,7 @@ interface Paper {
   title: string;
   slug: string;
   metadata?: {
-    synopsis?: string;
+    abstract?: string;
     image?: {
       url: string;
       imgix_url?: string;
@@ -45,19 +45,19 @@ export default async function Home() {
         id: '1',
         title: 'Paper Title 1',
         slug: 'paper-1',
-        metadata: { synopsis: 'Brief synopsis of the paper...' }
+        metadata: { abstract: 'Brief abstract of the paper...' }
       },
       {
         id: '2',
         title: 'Paper Title 2',
         slug: 'paper-2',
-        metadata: { synopsis: 'Brief synopsis of the paper...' }
+        metadata: { abstract: 'Brief abstract of the paper...' }
       },
       {
         id: '3',
         title: 'Paper Title 3',
         slug: 'paper-3',
-        metadata: { synopsis: 'Brief synopsis of the paper...' }
+        metadata: { abstract: 'Brief abstract of the paper...' }
       }
     ];
   }
@@ -91,7 +91,9 @@ export default async function Home() {
                 )}
                 <div className="p-6">
                   <h3 className="text-xl font-medium mb-2">{paper.title}</h3>
-                  <p className="text-gray-600 mb-4">{paper.metadata?.synopsis || 'Synopsis not available'}</p>
+                  {paper.metadata?.abstract && (
+                    <p className="text-gray-600 mb-4">{paper.metadata.abstract}</p>
+                  )}
                   <a href={`/papers/${paper.slug}`} className="text-brown-600 hover:underline">Read More</a>
                 </div>
               </div>
