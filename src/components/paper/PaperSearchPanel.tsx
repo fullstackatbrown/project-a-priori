@@ -16,7 +16,7 @@ export default function PaperSearchPanel(
           <input
             type="text"
             className="w-full p-2 border border-gray-300 rounded-lg"
-            placeholder="Search author"
+            placeholder="author1, author2, ...."
             value={searchQuery.author || ''}
             onChange={(e) => setSearchQuery({ ...searchQuery, author: e.target.value })}
           />
@@ -36,7 +36,7 @@ export default function PaperSearchPanel(
           <input
             type="text"
             className="w-full p-2 border border-gray-300 rounded-lg"
-            placeholder="Search paper title"
+            placeholder="Search title"
             value={searchQuery.title || ''}
             onChange={(e) => setSearchQuery({ ...searchQuery, title: e.target.value })}
           />
@@ -75,7 +75,7 @@ export default function PaperSearchPanel(
           <input
             type="text"
             className="w-full p-2 border border-gray-300 rounded-lg"
-            placeholder="Enter tags"
+            placeholder="tag1, tag2, ...."
             value={searchQuery.tags || ''}
             onChange={(e) => setSearchQuery({ ...searchQuery, tags: e.target.value })}
           />
