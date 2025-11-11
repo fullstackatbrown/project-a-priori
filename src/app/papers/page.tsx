@@ -4,17 +4,13 @@ import PaperCard from "../../components/paper/PaperCard";
 import Pagination from "../../components/ui/Pagination";
 import { Paper } from "../../types/paper";
 import PaperSearchPanel from "../../components/paper/PaperSearchPanel";
-import { 
-  AdvancedSearchParams, 
-  CosmicPaper, 
-  transformCosmicPaper 
-} from "@/lib/cosmic-papers";
-import cosmic from "@/cosmic/client";
+import { AdvancedSearchParams } from "@/lib/cosmic-papers";
 
 export default function Papers() {
   const [searchInput, setSearchInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [advancedSearchQuery, setAdvancedSearchQuery] = useState<AdvancedSearchParams>({});
+  const [prevAdvancedSearchQuery, setPrevAdvancedSearchQuery] = useState<AdvancedSearchParams>({});
   const [papers, setPapers] = useState<Paper[]>([]);
   const [loading, setLoading] = useState(true);
   const [displayAdvancedSearch, setDisplayAdvancedSearch] = useState(false);
@@ -37,7 +33,7 @@ export default function Papers() {
         if (search) {
           params.append("search", search);
         }
-        
+
         // check if advanced search has any fields set
         const isAdvancedSearch = Object.values(advancedSearch).some(
           (value) => value !== undefined && value !== ""
@@ -50,7 +46,7 @@ export default function Papers() {
           }
           params.append("advanced", "1");
         }
-        
+
         const response = await fetch(`/api/papers?${params.toString()}`);
         if (!response.ok) {
           throw new Error("Failed to fetch papers");
@@ -83,6 +79,18 @@ export default function Papers() {
     const query = searchInput.trim();
     setSearchQuery(query);
     setCurrentPage(1);
+
+    // compare advanced search query with previous to avoid unnecessary fetch
+    // '' is treated as undefined for comparison
+    const advancedSearchQueryChanged = Object.keys(advancedSearchQuery).some((key) => {
+      const prevValue = prevAdvancedSearchQuery[key as keyof AdvancedSearchParams] || "";
+      const currValue = advancedSearchQuery[key as keyof AdvancedSearchParams] || "";
+      return prevValue !== currValue;
+    });
+    if (advancedSearchQueryChanged) {
+      setPrevAdvancedSearchQuery(advancedSearchQuery);
+      fetchPapers(1, query, advancedSearchQuery);
+    }
   };
 
   // Handle Enter key press in search input
