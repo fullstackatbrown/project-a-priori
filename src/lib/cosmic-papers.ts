@@ -122,6 +122,93 @@ export async function getPapersByTag(
   }
 }
 
+export interface AdvancedSearchParams {
+  from?: string;
+  to?: string;
+  tags?: string;
+  author?: string;
+  title?: string;
+  abstract?: string;
+  content?: string;
+}
+
+export async function searchPapersAdvanced(
+  params: AdvancedSearchParams,
+  limit: number = 10,
+  skip: number = 0
+): Promise<CosmicResponse> {
+  const query: any = {
+    type: "papers",
+    $and: [],
+  }
+
+  /* date range */
+  for (const dateField of ["from", "to"] as const) {
+    if (params[dateField]) {
+      const condition = buildDateSearchCondition(params[dateField], dateField === "from");
+      if (dateField === "from") {
+        query.$and.push({ "metadata.published_date": { $gte: condition } });
+      } else {
+        query.$and.push({ "metadata.published_date": { $lte: condition } });
+      }
+    }
+  }
+
+  /* text fields */
+  for (const textField of ["author", "title", "abstract", "content"] as const) {
+    if (params[textField]) {
+      // title is not a metadata field
+      const key = textField === "title" ? textField : `metadata.${textField}`;
+      const condition = buildTextSearchCondition(key, params[textField]);
+      query.$and.push(condition);
+    }
+  }
+
+  /* tags */
+  if (params.tags && params.tags.trim() !== "") {
+    // assuming metadata.tags is an json top level array
+    // split by either comma or space
+    const tagsArray = params.tags.trim().split(/[\s,]+/);
+    query.$and.push({ "metadata.tags": { $all: tagsArray } });
+  }
+
+
+
+  try {
+    const response = await cosmic.objects
+      .find(query)
+      .limit(limit)
+      .skip(skip)
+      .props("slug,title,metadata,type")
+      .depth(1);
+    return response;
+  } catch (error) {
+    console.error("Error fetching papers by advanced search:", error);
+    throw new Error("Failed to fetch paper");
+  }
+}
+
+const buildDateSearchCondition = (date: string, isStart: boolean) => {
+  const parsedDate = new Date(date);
+  if (isStart) {
+    parsedDate.setUTCHours(0, 0, 0, 0);
+  } else {
+    parsedDate.setUTCHours(23, 59, 59, 999);
+  }
+  return parsedDate.toISOString();
+};
+
+const buildTextSearchCondition = (key: string, queryText: string) => {
+  const words = queryText.trim().split(" ");
+  const conditions: any[] = [];
+  words.forEach((word) => {
+    conditions.push({
+      [key]: { $regex: word, $options: "i" },
+    });
+  });
+  return { $and: conditions };
+};
+
 // Transform Cosmic paper to our Paper interface
 export function transformCosmicPaper(cosmicPaper: CosmicPaper) {
   return {
