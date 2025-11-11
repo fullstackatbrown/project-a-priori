@@ -2,23 +2,23 @@
 
 import React, { useState } from "react";
 
-interface JournalArticle {
+export interface JournalArticle {
   slug?: string; 
-  title?: string; 
+  title: string; 
   metadata: {
-    starting_page?: number; 
-    ending_page?: number; 
-    author?: string; 
+    starting_page: number; 
+    ending_page: number; 
+    author: string; 
   }
 }
 
-interface Volume {
+export interface Volume {
   slug: string;
   title: string;
   metadata: {
     volume?: number;
     publication_year?: string;
-    table_of_contents?: JournalArticle[];
+    table_of_contents: JournalArticle[];
     description?: string; 
     pdf?: {
       url?: string;
@@ -30,7 +30,7 @@ interface JournalsGridProps {
   volumes: Volume[];
 }
 
-export default function JournalsPage({ volumes }: JournalsGridProps) {
+export default function JournalsHomePage({ volumes }: JournalsGridProps) {
   // Sort volumes by publication_date descending
   const sortedVolumes = [...volumes].sort((a, b) => {
     const yearA =  a.metadata.publication_year || 0;
@@ -102,7 +102,7 @@ function VolumesGrid({ volumes }: JournalsGridProps) {
         <section>
           <h2 className="text-2xl font-semibold mb-4">Past Editions</h2>
           <div className="grid gap-6 sm:grid-cols-2">
-            {pastVolumes.map((volume) => <VolumeCell {...volume}/>)}
+            {pastVolumes.map((volume) => <VolumeCell key={volume.slug} {...volume}/>)}
           </div>
         </section>
       )}
@@ -131,7 +131,7 @@ function VolumeCell(volume: Volume) {
       {isExpanded && (
         <div>
           <p>
-            <strong>Authors:</strong> 
+            <strong>Authors: </strong> 
             {volume.metadata.table_of_contents != null && 
               getAuthors(volume)}
           </p>
@@ -153,13 +153,26 @@ function VolumeCell(volume: Volume) {
 
 function getAuthors(volume: Volume) {
   let authorList = ""; 
-  let toc = volume.metadata.table_of_contents;
+  let toc = volume.metadata.table_of_contents || [];
+
+  if (toc.length === 0) return "No Information About Authors Available"
 
   for (let i = 0; i < toc.length; i++) {
-      if (i === toc.length - 1)
-        authorList += "and " + toc[i].metadata.author
-      else
-        authorList += toc[i].metadata.author[i] + ", "
+    /* I'm not sure how to extract the author name given the cosmic ID. I 
+    was trying to do something along the lines of: 
+
+    const authorId = toc[i]?.metadata?.author;
+    const author = await cosmic.objects.findOne({ id: authorId });
+    const authorName = author.metadata.name;
+
+    but that throws an error because that requires getAuthors to be an async
+    function, and we can't call an async function from Volume Cell
+    */ 
+
+    if (i === toc.length - 1)
+      authorList += "and " + (toc[i]?.metadata?.author || "Unknown Author")
+    else
+      authorList += (toc[i]?.metadata?.author || "Unknown Author") + ", "
   }
 
   return authorList;
