@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import PaperCard from "../../components/paper/PaperCard";
 import Pagination from "../../components/ui/Pagination";
 import { Paper } from "../../types/paper";
@@ -10,7 +10,7 @@ export default function Papers() {
   const [searchInput, setSearchInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [advancedSearchQuery, setAdvancedSearchQuery] = useState<AdvancedSearchParams>({});
-  const [prevAdvancedSearchQuery, setPrevAdvancedSearchQuery] = useState<AdvancedSearchParams>({});
+  const prevAdvancedSearchQuery = useRef<AdvancedSearchParams>({});
   const [papers, setPapers] = useState<Paper[]>([]);
   const [loading, setLoading] = useState(true);
   const [displayAdvancedSearch, setDisplayAdvancedSearch] = useState(false);
@@ -83,12 +83,12 @@ export default function Papers() {
     // compare advanced search query with previous to avoid unnecessary fetch
     // '' is treated as undefined for comparison
     const advancedSearchQueryChanged = Object.keys(advancedSearchQuery).some((key) => {
-      const prevValue = prevAdvancedSearchQuery[key as keyof AdvancedSearchParams] || "";
+      const prevValue = prevAdvancedSearchQuery.current[key as keyof AdvancedSearchParams] || "";
       const currValue = advancedSearchQuery[key as keyof AdvancedSearchParams] || "";
       return prevValue !== currValue;
     });
     if (advancedSearchQueryChanged) {
-      setPrevAdvancedSearchQuery(advancedSearchQuery);
+      prevAdvancedSearchQuery.current = advancedSearchQuery;
       fetchPapers(1, query, advancedSearchQuery);
     }
   };
