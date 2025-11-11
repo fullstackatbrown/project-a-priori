@@ -172,8 +172,6 @@ export async function searchPapersAdvanced(
     query.$and.push({ "metadata.tags": { $all: tagsArray } });
   }
 
-
-
   try {
     const response = await cosmic.objects
       .find(query)
@@ -184,7 +182,7 @@ export async function searchPapersAdvanced(
     return response;
   } catch (error) {
     console.error("Error fetching papers by advanced search:", error);
-    throw new Error("Failed to fetch paper");
+    return { objects: [], total: 0 };
   }
 }
 
