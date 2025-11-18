@@ -10,14 +10,16 @@ export interface Volume {
     publication_year?: string;
     pdf?: { url: string };
     cover?: { url: string };
-    table_of_contents: {
-      title: string;
-      metadata: {
-        starting_page: number;
-        ending_page: number;
-        author: string;
-      };
-    }[];
+    table_of_contents: JournalArticle[];
+  };
+}
+
+export interface JournalArticle {
+  title: string;
+  metadata: {
+    starting_page: number;
+    ending_page: number;
+    author: string;
   };
 }
 

@@ -12,17 +12,19 @@ export default async function Journals() {
   });
 
   console.log(volumes[0].metadata);
+  
   return (
     <main className="font-serif min-h-screen p-8">
       <JournalsHomePage volumes={volumes} />
     </main>
   );
+  
 
-  /* for viewing the template for each individual journal article: see commit
-    comments for things that need to be changed
+ /*
     return(
     <main>
       <JournalPage {...volumes[0]}/>
     </main>
-  ) */ 
+  ) 
+  */
 }
