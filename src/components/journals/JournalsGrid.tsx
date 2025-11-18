@@ -79,7 +79,7 @@ function VolumeRow({ volume, isLatest = false }: { volume: Volume; isLatest?: bo
       <div className="flex items-center gap-8 py-8 border-b border-[var(--divider)] last:border-b-0 hover:bg-[var(--primary-light)]/30 transition">
         {/* Cover */}
         <div className="flex-shrink-0">
-          {coverUrl ? (
+          {isLatest && coverUrl && (
             <img
               src={coverUrl}
               alt={`Volume ${volume.metadata.volume} cover`}
@@ -87,9 +87,7 @@ function VolumeRow({ volume, isLatest = false }: { volume: Volume; isLatest?: bo
               height={isLatest ? 160 : 120}
               className="rounded shadow-md border border-[var(--divider)] object-cover group-hover:border-[var(--primary-bright)] transition"
             />
-          ) : (
-            <div className="bg-gray-200 border-2 border-dashed rounded w-24 h-32" />
-          )}
+          ) }
         </div>
 
         {/* Text */}
