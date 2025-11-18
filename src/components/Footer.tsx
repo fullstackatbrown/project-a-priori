@@ -8,22 +8,26 @@ export default function Footer() {
             <div>
               <h3 className="font-bold text-lg mb-4 text-[var(--color-background)]">About</h3>
               <ul className="space-y-2">
-                <li><a href="/about" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">About us</a></li>
-                <li><a href="/publication-schedule" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">Publication schedule</a></li>
-                <li><a href="/past-journals" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">Past journals</a></li>
+                <li><Link href="/about" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">About us</Link></li>
+                {/* Link needed here */}
+                <li><a href="#" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">Publication schedule</a></li>
+                {/* Link needed here */}
+                <li><a href="#" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">Past journals</a></li>
               </ul>
             </div>
             <div>
               <h3 className="font-bold text-lg mb-4 text-[var(--color-background)]">Contact</h3>
               <ul className="space-y-2">
-                <li><a href="/contact" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">Contact us</a></li>
-                <li><a href="mailto:info@apriori.com" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">Submit your entries!</a></li>
+                {/* Link needed here */}
+                <li><a href="#" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">Contact us</a></li>
+                <li><Link href="/submission" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">Submit your entries!</Link></li>
               </ul>
             </div>
             <div>
               <h3 className="font-bold text-lg mb-4 text-[var(--color-background)]">Follow Us</h3>
               <ul className="space-y-2">
-                <li><a href="#" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">Instagram</a></li>
+                <li><a href="https://www.instagram.com/aprioriatbrown/" target="_blank" rel="noopener noreferrer" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">Instagram</a></li>
+                {/* Link needed here */}
                 <li><a href="#" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">Join the mail list!</a></li>
               </ul>
             </div>

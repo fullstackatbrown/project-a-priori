@@ -21,7 +21,6 @@ export default function StaffMasthead({
 }: StaffMastheadProps) {
   return (
     <div className="w-full max-w-4xl mx-auto">
-      <div className="w-full h-px bg-divider mb-12" />
 
       <div className="text-center mb-16">
         <h1 className="text-[100px] leading-none font-serif mb-6">Masthead</h1>
