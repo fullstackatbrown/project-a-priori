@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import "../../app/globals.css";
 
 interface JournalArticle {
   slug?: string; 
@@ -30,41 +31,36 @@ interface JournalsGridProps {
   volumes: Volume[];
 }
 
-export default function JournalsPage({ volumes }: JournalsGridProps) {
-  // Sort volumes by publication_date descending
-  const sortedVolumes = [...volumes].sort((a, b) => {
-    const yearA =  a.metadata.publication_year || 0;
-    const yearB =  b.metadata.publication_year || 0;
-    return yearB - yearA;
-  });
-
-  const mostRecentVolume = sortedVolumes[0];
-  const pastVolumes = sortedVolumes.slice(1);
-
+export default function JournalsGrid({ volumes }: JournalsGridProps) {
   return (
-    <div className="max-w-5xl mx-auto space-y-12">
-      {/* Header */}
-      <header className="flex-col items-start gap-2 text-center">
-        <h1 className="text-5xl font-bold">Journals</h1>
-        <p className="text-gray-600 text-lg">
-          Explore current and past issues.
-        </p>
-      </header>
+    <div style={{ backgroundColor: 'var(--background)', minHeight: '100vh' }}>
 
-      { volumes.length === 0 && 
-        <p className="text-gray-500">No journal volumes found.</p>
-      }
+      {/* Main Content */}
+      <main style={{ maxWidth: '900px', margin: '0 auto', padding: '60px 20px' }}>
+        <h2 style={{
+          fontSize: '3rem',
+          fontWeight: '400',
+          textAlign: 'center',
+          marginBottom: '60px',
+          color: 'var(--foreground)'
+        }}>
+          Volumes
+        </h2>
 
-      <VolumesGrid volumes={volumes}/>
+        { volumes.length === 0 && 
+          <p style={{ textAlign: 'center', color: '#666' }}>No journal volumes found.</p>
+        }
 
+        <VolumesGrid volumes={volumes}/>
+      </main>
     </div>
   );
 }
 
 function VolumesGrid({ volumes }: JournalsGridProps) {
   const sortedVolumes = [...volumes].sort((a, b) => {
-    const yearA =  a.metadata.publication_year || 0;
-    const yearB =  b.metadata.publication_year || 0;
+    const yearA = parseInt(a.metadata.publication_year || "0", 10);
+    const yearB = parseInt(b.metadata.publication_year || "0", 10);
     return yearB - yearA;
   });
 
@@ -72,37 +68,109 @@ function VolumesGrid({ volumes }: JournalsGridProps) {
   const pastVolumes = sortedVolumes.slice(1);
 
   if (volumes.length === 0) {
-    return <p className="text-gray-500">No journal volumes found.</p>
+    return null;
   }
 
   return (
-    <div className="max-w-5xl mx-auto space-y-12">
-      {/* Featured Edition */}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '60px' }}>
+      {/* Latest Volume */}
       {mostRecentVolume && (
-        <section className="bg-primary-light rounded-2xl p-8 shadow-xl">
-          <h2 className="text-3xl font-semibold mb-4">
-            Featured Edition: {mostRecentVolume.title}
-          </h2>
-          <p className="text-gray-700 mb-4">
-            <strong>Publication Year:</strong> {mostRecentVolume.metadata.publication_year || "N/A"}
-          </p>
-          {mostRecentVolume.metadata.pdf?.url && (
-            <button
-              onClick={() => window.open(mostRecentVolume.metadata.pdf.url, "_blank")}
-              className="px-5 py-3 bg-black text-white rounded-lg font-medium hover:bg-gray-800 transition-colors"
-            >
-              Read Edition
-            </button>
-          )}
+        <section>
+          <h3 style={{
+            fontSize: '1.8rem',
+            fontWeight: '400',
+            marginBottom: '30px',
+            color: 'var(--foreground)'
+          }}>
+            Latest Volume
+          </h3>
+          <div style={{
+            display: 'flex',
+            gap: '30px',
+            alignItems: 'flex-start'
+          }}>
+            <div style={{
+              width: '200px',
+              height: '280px',
+              backgroundColor: '#E8E4DF',
+              flexShrink: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '0.9rem',
+              color: '#999'
+            }}>
+              Cover Image
+            </div>
+            <div style={{ flex: 1 }}>
+              <h4 style={{
+                fontSize: '1.5rem',
+                fontWeight: '600',
+                marginBottom: '8px',
+                color: 'var(--foreground)'
+              }}>
+                {mostRecentVolume.title}
+              </h4>
+              <p style={{
+                fontSize: '0.95rem',
+                color: '#666',
+                marginBottom: '8px'
+              }}>
+                {mostRecentVolume.metadata.description}
+              </p>
+              <p style={{
+                fontSize: '0.95rem',
+                color: '#666',
+                marginBottom: '20px'
+              }}>
+                ({mostRecentVolume.metadata.publication_year})
+              </p>
+              <p style={{
+                fontSize: '0.9rem',
+                color: '#888',
+                marginBottom: '20px'
+              }}>
+                {mostRecentVolume.metadata.pdf?.url}
+              </p>
+              {mostRecentVolume.metadata.pdf?.url && (
+                <button
+                  onClick={() => window.open(mostRecentVolume.metadata.pdf.url, "_blank")}
+                  style={{
+                    backgroundColor: 'var(--primary-bright)',
+                    color: 'white',
+                    border: 'none',
+                    padding: '10px 24px',
+                    fontSize: '0.9rem',
+                    fontWeight: '500',
+                    cursor: 'pointer',
+                    borderRadius: '4px'
+                  }}
+                >
+                  Read more →
+                </button>
+              )}
+            </div>
+          </div>
         </section>
       )}
 
-      {/* Past Editions */}
+      {/* Past Volumes */}
       {pastVolumes.length > 0 && (
         <section>
-          <h2 className="text-2xl font-semibold mb-4">Past Editions</h2>
-          <div className="grid gap-6 sm:grid-cols-2">
-            {pastVolumes.map((volume) => <VolumeCell {...volume}/>)}
+          <h3 style={{
+            fontSize: '1.8rem',
+            fontWeight: '400',
+            marginBottom: '30px',
+            color: 'var(--foreground)'
+          }}>
+            Past Volumes
+          </h3>
+          <div style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '30px'
+          }}>
+            {pastVolumes.map((volume) => <VolumeCell key={volume.slug} {...volume}/>)}
           </div>
         </section>
       )}
@@ -111,55 +179,92 @@ function VolumesGrid({ volumes }: JournalsGridProps) {
 }
 
 function VolumeCell(volume: Volume) {
-  const [isExpanded, setIsExpanded] = useState(false);
-
-  const toggleExpand = () => {
-    setIsExpanded(!isExpanded);
-  };
-
   return(
-    <div
-      key={volume.slug}
-      className="border rounded-xl p-4 hover:shadow-md transition-shadow text-gray-700"
-      onClick={toggleExpand}
-    >
-      <h3 className="text-xl mb-1">
-        <strong>{volume.title}</strong>
-        &nbsp; ({volume.metadata.publication_year})
-      </h3>
-
-      {isExpanded && (
-        <div>
-          <p>
-            <strong>Authors:</strong> 
-            {volume.metadata.table_of_contents != null && 
-              getAuthors(volume)}
-          </p>
-          <p>{volume.metadata.description}</p>
-        </div>
-      )}
-
-      {volume.metadata.pdf?.url && (
-        <button
-          onClick={() => window.open(volume.metadata.pdf.url, "_blank")}
-          className="mt-2 px-3 py-1 bg-black text-white rounded-md text-xs hover:bg-gray-800 transition-colors"
-        >
-          Read Here
-        </button>
-      )}
+    <div style={{
+      display: 'flex',
+      gap: '30px',
+      alignItems: 'flex-start'
+    }}>
+      <div style={{
+        width: '120px',
+        height: '168px',
+        backgroundColor: '#E8E4DF',
+        flexShrink: 0,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: '0.8rem',
+        color: '#999'
+      }}>
+        Cover
+      </div>
+      <div style={{ flex: 1 }}>
+        <h4 style={{
+          fontSize: '1.3rem',
+          fontWeight: '600',
+          marginBottom: '6px',
+          color: 'var(--foreground)'
+        }}>
+          {volume.title}
+        </h4>
+        <p style={{
+          fontSize: '0.9rem',
+          color: '#666',
+          marginBottom: '6px'
+        }}>
+          {volume.metadata.description}
+        </p>
+        <p style={{
+          fontSize: '0.9rem',
+          color: '#666',
+          marginBottom: '16px'
+        }}>
+          ({volume.metadata.publication_year})
+        </p>
+        <p style={{
+          fontSize: '0.85rem',
+          color: '#888',
+          marginBottom: '16px'
+        }}>
+          {volume.metadata.pdf?.url}
+        </p>
+        {volume.metadata.pdf?.url && (
+          <button
+            onClick={() => window.open(volume.metadata.pdf.url, "_blank")}
+            style={{
+              backgroundColor: 'var(--primary-bright)',
+              color: 'white',
+              border: 'none',
+              padding: '8px 20px',
+              fontSize: '0.85rem',
+              fontWeight: '500',
+              cursor: 'pointer',
+              borderRadius: '4px'
+            }}
+          >
+            Read more →
+          </button>
+        )}
+      </div>
     </div>
   )
 }
 
 function getAuthors(volume: Volume) {
-  let authorList = ""; 
-  let toc = volume.metadata.table_of_contents;
+  const toc = volume.metadata.table_of_contents;
+  
+  if (!toc || toc.length === 0) {
+    return " N/A";
+  }
+
+  let authorList = " "; 
 
   for (let i = 0; i < toc.length; i++) {
-      if (i === toc.length - 1)
-        authorList += "and " + toc[i].metadata.author
-      else
-        authorList += toc[i].metadata.author[i] + ", "
+    if (i === toc.length - 1) {
+      authorList += "and " + toc[i].metadata.author;
+    } else {
+      authorList += toc[i].metadata.author + ", ";
+    }
   }
 
   return authorList;
