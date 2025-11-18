@@ -1,108 +1,61 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 
-interface JournalArticle {
-  slug?: string; 
-  title?: string; 
-  metadata: {
-    starting_page?: number; 
-    ending_page?: number; 
-    author?: string; 
-  }
-}
-
-interface Volume {
+export interface Volume {
   slug: string;
   title: string;
   metadata: {
     volume?: number;
     publication_year?: string;
-    table_of_contents?: JournalArticle[];
-    description?: string; 
-    pdf?: {
-      url?: string;
-    };
+    pdf?: { url: string };
+    cover?: { url: string };
+    table_of_contents: JournalArticle[];
   };
 }
 
-interface JournalsGridProps {
+export interface JournalArticle {
+  title: string;
+  metadata: {
+    starting_page: number;
+    ending_page: number;
+    author: string;
+  };
+}
+
+interface Props {
   volumes: Volume[];
 }
 
-export default function JournalsPage({ volumes }: JournalsGridProps) {
-  // Sort volumes by publication_date descending
-  const sortedVolumes = [...volumes].sort((a, b) => {
-    const yearA =  a.metadata.publication_year || 0;
-    const yearB =  b.metadata.publication_year || 0;
-    return yearB - yearA;
-  });
-
-  const mostRecentVolume = sortedVolumes[0];
-  const pastVolumes = sortedVolumes.slice(1);
-
-  return (
-    <div className="max-w-5xl mx-auto space-y-12">
-      {/* Header */}
-      <header className="flex-col items-start gap-2 text-center">
-        <h1 className="text-5xl font-bold">Journals</h1>
-        <p className="text-gray-600 text-lg">
-          Explore current and past issues.
-        </p>
-      </header>
-
-      { volumes.length === 0 && 
-        <p className="text-gray-500">No journal volumes found.</p>
-      }
-
-      <VolumesGrid volumes={volumes}/>
-
-    </div>
+export default function JournalsHomePage({ volumes }: Props) {
+  const sorted = [...volumes].sort(
+    (a, b) =>
+      parseInt(b.metadata.publication_year || "0") -
+      parseInt(a.metadata.publication_year || "0")
   );
-}
 
-function VolumesGrid({ volumes }: JournalsGridProps) {
-  const sortedVolumes = [...volumes].sort((a, b) => {
-    const yearA =  a.metadata.publication_year || 0;
-    const yearB =  b.metadata.publication_year || 0;
-    return yearB - yearA;
-  });
-
-  const mostRecentVolume = sortedVolumes[0];
-  const pastVolumes = sortedVolumes.slice(1);
-
-  if (volumes.length === 0) {
-    return <p className="text-gray-500">No journal volumes found.</p>
-  }
+  const latest = sorted[0];
+  const past = sorted.slice(1);
 
   return (
-    <div className="max-w-5xl mx-auto space-y-12">
-      {/* Featured Edition */}
-      {mostRecentVolume && (
-        <section className="bg-primary-light rounded-2xl p-8 shadow-xl">
-          <h2 className="text-3xl font-semibold mb-4">
-            Featured Edition: {mostRecentVolume.title}
-          </h2>
-          <p className="text-gray-700 mb-4">
-            <strong>Publication Year:</strong> {mostRecentVolume.metadata.publication_year || "N/A"}
-          </p>
-          {mostRecentVolume.metadata.pdf?.url && (
-            <button
-              onClick={() => window.open(mostRecentVolume.metadata.pdf.url, "_blank")}
-              className="px-5 py-3 bg-black text-white rounded-lg font-medium hover:bg-gray-800 transition-colors"
-            >
-              Read Edition
-            </button>
-          )}
-        </section>
-      )}
+    <div className="min-h-screen px-6 py-24 max-w-5xl mx-auto">
+      <h1 className="text-center text-6xl font-serif mb-20 tracking-tight">
+        Volumes
+      </h1>
 
-      {/* Past Editions */}
-      {pastVolumes.length > 0 && (
-        <section>
-          <h2 className="text-2xl font-semibold mb-4">Past Editions</h2>
-          <div className="grid gap-6 sm:grid-cols-2">
-            {pastVolumes.map((volume) => <VolumeCell {...volume}/>)}
+      {/* Latest Volume */}
+      {latest && <VolumeRow volume={latest} isLatest />}
+
+      <hr className="my-10 border-t border-[var(--divider)]" />
+
+      {/* Past Volumes */}
+      {past.length > 0 && (
+        <section className="mt-20">
+          <h2 className="text-4xl font-serif mb-12">Past Volumes</h2>
+          <div className="space-y-10">
+            {past.map((v) => (
+              <VolumeRow key={v.slug} volume={v} />
+            ))}
           </div>
         </section>
       )}
@@ -110,57 +63,62 @@ function VolumesGrid({ volumes }: JournalsGridProps) {
   );
 }
 
-function VolumeCell(volume: Volume) {
-  const [isExpanded, setIsExpanded] = useState(false);
+function VolumeRow({ volume, isLatest = false }: { volume: Volume; isLatest?: boolean }) {
+  const pdfUrl = volume.metadata.pdf?.url;
+  const coverUrl = volume.metadata.cover?.url;
 
-  const toggleExpand = () => {
-    setIsExpanded(!isExpanded);
-  };
+  if (!pdfUrl) return null;
 
-  return(
-    <div
-      key={volume.slug}
-      className="border rounded-xl p-4 hover:shadow-md transition-shadow text-gray-700"
-      onClick={toggleExpand}
+  return (
+    <a
+      href={pdfUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group block"
     >
-      <h3 className="text-xl mb-1">
-        <strong>{volume.title}</strong>
-        &nbsp; ({volume.metadata.publication_year})
-      </h3>
-
-      {isExpanded && (
-        <div>
-          <p>
-            <strong>Authors:</strong> 
-            {volume.metadata.table_of_contents != null && 
-              getAuthors(volume)}
-          </p>
-          <p>{volume.metadata.description}</p>
+      <div className="flex items-center gap-8 py-8 border-b border-[var(--divider)] last:border-b-0 hover:bg-[var(--primary-light)]/30 transition">
+        {/* Cover */}
+        <div className="flex-shrink-0">
+          {isLatest && coverUrl && (
+            <img
+              src={coverUrl}
+              alt={`Volume ${volume.metadata.volume} cover`}
+              width={isLatest ? 120 : 90}
+              height={isLatest ? 160 : 120}
+              className="rounded shadow-md border border-[var(--divider)] object-cover group-hover:border-[var(--primary-bright)] transition"
+            />
+          ) }
         </div>
-      )}
 
-      {volume.metadata.pdf?.url && (
-        <button
-          onClick={() => window.open(volume.metadata.pdf.url, "_blank")}
-          className="mt-2 px-3 py-1 bg-black text-white rounded-md text-xs hover:bg-gray-800 transition-colors"
-        >
-          Read Here
-        </button>
-      )}
-    </div>
-  )
-}
+        {/* Text */}
+        <div className="flex-1">
+          {isLatest && (
+            <p className="text-2xl font-medium mb-3 text-[var(--secondary)]">
+              Latest Volume
+            </p>
+          )}
 
-function getAuthors(volume: Volume) {
-  let authorList = ""; 
-  let toc = volume.metadata.table_of_contents;
+          <h3 className="text-3xl font-serif group-hover:text-[var(--primary-bright)] transition">
+            Volume {volume.metadata.volume}
+          </h3>
+          <p className="text-lg text-[var(--secondary)] mt-1">
+            The {volume.metadata.volume}th Editorial Board
+          </p>
+          <p className="text-sm opacity-80">({volume.metadata.publication_year})</p>
 
-  for (let i = 0; i < toc.length; i++) {
-      if (i === toc.length - 1)
-        authorList += "and " + toc[i].metadata.author
-      else
-        authorList += toc[i].metadata.author[i] + ", "
-  }
+          <p className="text-sm font-mono text-[var(--foreground)]/70 mt-3 flex items-center gap-1">
+            https://www.brownapriori.org/volume/{volume.slug}
+            <span className="text-xs opacity-60">Link</span>
+          </p>
+        </div>
 
-  return authorList;
+        {/* Red button */}
+        <div className="flex-shrink-0">
+          <span className="inline-block px-6 py-2.5 bg-[var(--primary-bright)] text-white font-medium hover:bg-red-600 transition">
+            Read more
+          </span>
+        </div>
+      </div>
+    </a>
+  );
 }

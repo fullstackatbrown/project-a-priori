@@ -1,6 +1,7 @@
 // src/app/journals/page.tsx
 import cosmic from "@/cosmic/client";
-import JournalsGrid from "@/components/journals/JournalsGrid";
+import JournalsHomePage from "@/components/journals/JournalsGrid";
+import JournalPage from "@/components/journals/JournalPage";
 
 export default async function Journals() {
   const { objects: volumes } = await cosmic.objects.find({
@@ -11,9 +12,19 @@ export default async function Journals() {
   });
 
   console.log(volumes[0].metadata);
+  
   return (
-    <main className="font-serif min-h-screen bg-white text-gray-900 p-8">
-      <JournalsGrid volumes={volumes} />
+    <main className="font-serif min-h-screen p-8">
+      <JournalsHomePage volumes={volumes} />
     </main>
   );
+  
+
+ /*
+    return(
+    <main>
+      <JournalPage {...volumes[0]}/>
+    </main>
+  ) 
+  */
 }
