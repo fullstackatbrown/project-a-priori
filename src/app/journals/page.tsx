@@ -13,7 +13,7 @@ export default async function Journals() {
 
   console.log(volumes[0].metadata);
   return (
-    <main className="font-serif min-h-screen bg-white text-gray-900 p-8">
+    <main className="font-serif min-h-screen p-8">
       <JournalsHomePage volumes={volumes} />
     </main>
   );

@@ -2,7 +2,7 @@
 
 import React from "react";
 
-interface Volume {
+export interface Volume {
   slug: string;
   title: string;
   metadata: {
@@ -10,6 +10,14 @@ interface Volume {
     publication_year?: string;
     pdf?: { url: string };
     cover?: { url: string };
+    table_of_contents: {
+      title: string;
+      metadata: {
+        starting_page: number;
+        ending_page: number;
+        author: string;
+      };
+    }[];
   };
 }
 
@@ -33,11 +41,12 @@ export default function JournalsHomePage({ volumes }: Props) {
         Volumes
       </h1>
 
+      {/* Latest Volume */}
       {latest && <VolumeRow volume={latest} isLatest />}
 
-      {/* add a line in between */}
       <hr className="my-10 border-t border-[var(--divider)]" />
 
+      {/* Past Volumes */}
       {past.length > 0 && (
         <section className="mt-20">
           <h2 className="text-4xl font-serif mb-12">Past Volumes</h2>
@@ -65,13 +74,13 @@ function VolumeRow({ volume, isLatest = false }: { volume: Volume; isLatest?: bo
       rel="noopener noreferrer"
       className="group block"
     >
-      <div className="flex items-center gap-8 py-8 border-b border-[var(--divider)] last:border-b-0 hover:bg-[#f6d0c9]/20 transition">
-        {/* Cover Image – now using regular <img> */}
+      <div className="flex items-center gap-8 py-8 border-b border-[var(--divider)] last:border-b-0 hover:bg-[var(--primary-light)]/30 transition">
+        {/* Cover */}
         <div className="flex-shrink-0">
           {coverUrl ? (
             <img
               src={coverUrl}
-              alt={`Volume ${volume.metadata.volume}`}
+              alt={`Volume ${volume.metadata.volume} cover`}
               width={isLatest ? 120 : 90}
               height={isLatest ? 160 : 120}
               className="rounded shadow-md border border-[var(--divider)] object-cover group-hover:border-[var(--primary-bright)] transition"
@@ -84,7 +93,9 @@ function VolumeRow({ volume, isLatest = false }: { volume: Volume; isLatest?: bo
         {/* Text */}
         <div className="flex-1">
           {isLatest && (
-            <p className="text-2xl font-medium mb-3 text-[var(--secondary)]">Latest Volume</p>
+            <p className="text-2xl font-medium mb-3 text-[var(--secondary)]">
+              Latest Volume
+            </p>
           )}
 
           <h3 className="text-3xl font-serif group-hover:text-[var(--primary-bright)] transition">
