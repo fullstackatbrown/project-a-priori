@@ -17,7 +17,7 @@ export default function Papers() {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalPapers, setTotalPapers] = useState(0);
-  const pageSize = 10;
+  const pageSize = 9;
 
   // Fetch papers from API with pagination
   const fetchPapers = useCallback(
@@ -210,7 +210,7 @@ export default function Papers() {
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   onKeyPress={handleSearchKeyPress}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg"
+                  className="w-full pl-10 pr-4 py-3 bg-primary-light border border-black rounded-lg focus:ring-primary-bright focus:border-transparent text-lg"
                 />
                 {searchInput && (
                   <button
@@ -238,13 +238,13 @@ export default function Papers() {
               <button
                 onClick={handleSearch}
                 disabled={loading}
-                className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+                className="px-6 py-3 bg-primary-bright border border-black text-white rounded-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-opacity"
               >
                 {loading ? "Searching..." : "Search"}
               </button>
               <button
                 onClick={() => setDisplayAdvancedSearch(!displayAdvancedSearch)}
-                className="px-6 py-3 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 font-medium"
+                className="px-6 py-3 bg-gray-200 border border-black text-gray-800 rounded-lg hover:bg-gray-300 font-medium"
               >
                 Advanced Search
               </button>
