@@ -1,175 +1,50 @@
 "use client";
 
-import React, { useState } from "react";
-import "../../app/globals.css";
+import React from "react";
 
-export interface JournalArticle {
-  slug?: string; 
-  title: string; 
-  metadata: {
-    starting_page: number; 
-    ending_page: number; 
-    author: string; 
-  }
-}
-
-export interface Volume {
+interface Volume {
   slug: string;
   title: string;
   metadata: {
     volume?: number;
     publication_year?: string;
-    table_of_contents: JournalArticle[];
-    description?: string; 
-    pdf?: {
-      url?: string;
-    };
+    pdf?: { url: string };
+    cover?: { url: string };
   };
 }
 
-interface JournalsGridProps {
+interface Props {
   volumes: Volume[];
 }
 
-export default function JournalsHomePage({ volumes }: JournalsGridProps) {
-  // Sort volumes by publication_date descending
-  const sortedVolumes = [...volumes].sort((a, b) => {
-    const yearA =  a.metadata.publication_year || 0;
-    const yearB =  b.metadata.publication_year || 0;
-    return yearB - yearA;
-  });
-
-  const mostRecentVolume = sortedVolumes[0];
-  const pastVolumes = sortedVolumes.slice(1);
-
-  return (
-    <div style={{ backgroundColor: 'var(--background)', minHeight: '100vh' }}>
-
-      {/* Main Content */}
-      <main style={{ maxWidth: '900px', margin: '0 auto', padding: '60px 20px' }}>
-        <h2 style={{
-          fontSize: '3rem',
-          fontWeight: '400',
-          textAlign: 'center',
-          marginBottom: '60px',
-          color: 'var(--foreground)'
-        }}>
-          Volumes
-        </h2>
-
-        { volumes.length === 0 && 
-          <p style={{ textAlign: 'center', color: '#666' }}>No journal volumes found.</p>
-        }
-
-        <VolumesGrid volumes={volumes}/>
-      </main>
-    </div>
+export default function JournalsHomePage({ volumes }: Props) {
+  const sorted = [...volumes].sort(
+    (a, b) =>
+      parseInt(b.metadata.publication_year || "0") -
+      parseInt(a.metadata.publication_year || "0")
   );
-}
 
-function VolumesGrid({ volumes }: JournalsGridProps) {
-  const sortedVolumes = [...volumes].sort((a, b) => {
-    const yearA = parseInt(a.metadata.publication_year || "0", 10);
-    const yearB = parseInt(b.metadata.publication_year || "0", 10);
-    return yearB - yearA;
-  });
-
-  const mostRecentVolume = sortedVolumes[0];
-  const pastVolumes = sortedVolumes.slice(1);
-
-  if (volumes.length === 0) {
-    return null;
-  }
+  const latest = sorted[0];
+  const past = sorted.slice(1);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '60px' }}>
-      {/* Latest Volume */}
-      {mostRecentVolume && (
-        <section>
-          <h3 style={{
-            fontSize: '1.8rem',
-            fontWeight: '400',
-            marginBottom: '30px',
-            color: 'var(--foreground)'
-          }}>
-            Latest Volume
-          </h3>
-          <div style={{
-            display: 'flex',
-            gap: '30px',
-            alignItems: 'flex-start'
-          }}>
-            <div style={{
-              width: '200px',
-              height: '280px',
-              backgroundColor: '#E8E4DF',
-              flexShrink: 0,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '0.9rem',
-              color: '#999'
-            }}>
-              Cover Image
-            </div>
-            <div style={{ flex: 1 }}>
-              <h4 style={{
-                fontSize: '1.5rem',
-                fontWeight: '600',
-                marginBottom: '8px',
-                color: 'var(--foreground)'
-              }}>
-                {mostRecentVolume.title}
-              </h4>
-              <p style={{
-                fontSize: '0.95rem',
-                color: '#666',
-                marginBottom: '8px'
-              }}>
-                {mostRecentVolume.metadata.description}
-              </p>
-              <p style={{
-                fontSize: '0.95rem',
-                color: '#666',
-                marginBottom: '20px'
-              }}>
-                ({mostRecentVolume.metadata.publication_year})
-              </p>
-              <p style={{
-                fontSize: '0.9rem',
-                color: '#888',
-                marginBottom: '20px'
-              }}>
-                {mostRecentVolume.metadata.pdf?.url}
-              </p>
-              {mostRecentVolume.metadata.pdf?.url && (
-                <button
-                  onClick={() => window.open(mostRecentVolume.metadata.pdf.url, "_blank")}
-                  style={{
-                    backgroundColor: 'var(--primary-bright)',
-                    color: 'white',
-                    border: 'none',
-                    padding: '10px 24px',
-                    fontSize: '0.9rem',
-                    fontWeight: '500',
-                    cursor: 'pointer',
-                    borderRadius: '4px'
-                  }}
-                >
-                  Read more →
-                </button>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
+    <div className="min-h-screen px-6 py-24 max-w-5xl mx-auto">
+      <h1 className="text-center text-6xl font-serif mb-20 tracking-tight">
+        Volumes
+      </h1>
 
-      {/* Past Volumes */}
-      {pastVolumes.length > 0 && (
-        <section>
-          <h2 className="text-2xl font-semibold mb-4">Past Editions</h2>
-          <div className="grid gap-6 sm:grid-cols-2">
-            {pastVolumes.map((volume) => <VolumeCell key={volume.slug} {...volume}/>)}
+      {latest && <VolumeRow volume={latest} isLatest />}
+
+      {/* add a line in between */}
+      <hr className="my-10 border-t border-[var(--divider)]" />
+
+      {past.length > 0 && (
+        <section className="mt-20">
+          <h2 className="text-4xl font-serif mb-12">Past Volumes</h2>
+          <div className="space-y-10">
+            {past.map((v) => (
+              <VolumeRow key={v.slug} volume={v} />
+            ))}
           </div>
         </section>
       )}
@@ -177,64 +52,62 @@ function VolumesGrid({ volumes }: JournalsGridProps) {
   );
 }
 
-function VolumeCell(volume: Volume) {
-  return(
-    <div
-      key={volume.slug}
-      className="border rounded-xl p-4 hover:shadow-md transition-shadow text-gray-700"
-      onClick={toggleExpand}
+function VolumeRow({ volume, isLatest = false }: { volume: Volume; isLatest?: boolean }) {
+  const pdfUrl = volume.metadata.pdf?.url;
+  const coverUrl = volume.metadata.cover?.url;
+
+  if (!pdfUrl) return null;
+
+  return (
+    <a
+      href={pdfUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group block"
     >
-      <h3 className="text-xl mb-1">
-        <strong>{volume.title}</strong>
-        &nbsp; ({volume.metadata.publication_year})
-      </h3>
-
-      {isExpanded && (
-        <div>
-          <p>
-            <strong>Authors: </strong> 
-            {volume.metadata.table_of_contents != null && 
-              getAuthors(volume)}
-          </p>
-          <p>{volume.metadata.description}</p>
+      <div className="flex items-center gap-8 py-8 border-b border-[var(--divider)] last:border-b-0 hover:bg-[#f6d0c9]/20 transition">
+        {/* Cover Image – now using regular <img> */}
+        <div className="flex-shrink-0">
+          {coverUrl ? (
+            <img
+              src={coverUrl}
+              alt={`Volume ${volume.metadata.volume}`}
+              width={isLatest ? 120 : 90}
+              height={isLatest ? 160 : 120}
+              className="rounded shadow-md border border-[var(--divider)] object-cover group-hover:border-[var(--primary-bright)] transition"
+            />
+          ) : (
+            <div className="bg-gray-200 border-2 border-dashed rounded w-24 h-32" />
+          )}
         </div>
-      )}
 
-      {volume.metadata.pdf?.url && (
-        <button
-          onClick={() => window.open(volume.metadata.pdf.url, "_blank")}
-          className="mt-2 px-3 py-1 bg-black text-white rounded-md text-xs hover:bg-gray-800 transition-colors"
-        >
-          Read Here
-        </button>
-      )}
-    </div>
-  )
-}
+        {/* Text */}
+        <div className="flex-1">
+          {isLatest && (
+            <p className="text-2xl font-medium mb-3 text-[var(--secondary)]">Latest Volume</p>
+          )}
 
-function getAuthors(volume: Volume) {
-  let authorList = ""; 
-  let toc = volume.metadata.table_of_contents || [];
+          <h3 className="text-3xl font-serif group-hover:text-[var(--primary-bright)] transition">
+            Volume {volume.metadata.volume}
+          </h3>
+          <p className="text-lg text-[var(--secondary)] mt-1">
+            The {volume.metadata.volume}th Editorial Board
+          </p>
+          <p className="text-sm opacity-80">({volume.metadata.publication_year})</p>
 
-  if (toc.length === 0) return "No Information About Authors Available"
+          <p className="text-sm font-mono text-[var(--foreground)]/70 mt-3 flex items-center gap-1">
+            https://www.brownapriori.org/volume/{volume.slug}
+            <span className="text-xs opacity-60">Link</span>
+          </p>
+        </div>
 
-  for (let i = 0; i < toc.length; i++) {
-    /* I'm not sure how to extract the author name given the cosmic ID. I 
-    was trying to do something along the lines of: 
-
-    const authorId = toc[i]?.metadata?.author;
-    const author = await cosmic.objects.findOne({ id: authorId });
-    const authorName = author.metadata.name;
-
-    but that throws an error because that requires getAuthors to be an async
-    function, and we can't call an async function from Volume Cell
-    */ 
-
-    if (i === toc.length - 1)
-      authorList += "and " + (toc[i]?.metadata?.author || "Unknown Author")
-    else
-      authorList += (toc[i]?.metadata?.author || "Unknown Author") + ", "
-  }
-
-  return authorList;
+        {/* Red button */}
+        <div className="flex-shrink-0">
+          <span className="inline-block px-6 py-2.5 bg-[var(--primary-bright)] text-white font-medium hover:bg-red-600 transition">
+            Read more
+          </span>
+        </div>
+      </div>
+    </a>
+  );
 }
