@@ -27,7 +27,6 @@ export default async function Home() {
         limit: 1
       });
       heroImage = objects[0]?.metadata?.hero?.url || '';
-      console.log('Hero image URL:', heroImage);
     } catch (err) {
       console.error('Failed to fetch hero image from Cosmic:', err);
     }
@@ -67,43 +66,95 @@ export default async function Home() {
   return (
     <div className="font-serif min-h-screen">
 
-      {/* Hero Section - Image Bucket */}
-      <section className="relative h-96 flex items-center justify-center">
-        <div className="text-center bg-white bg-opacity-80 p-6 rounded-lg relative z-10">
-          <h1 className="text-4xl font-bold text-foreground">A Priori</h1>
-          <p className="text-lg text-foreground">Brown University's Undergraduate Philosophy Journal</p>
-        </div>
-        {/* Hero image */}
-        <div className="absolute inset-0" style={{ backgroundImage: heroImage ? `url(${heroImage})` : 'linear-gradient(to right, #FAF0E6, #FFF8DC)', backgroundSize: 'cover', backgroundPosition: 'center', opacity: 0.5 }}></div>
-      </section>
-
       {/* Latest Papers Section - Latest Papers Bucket */}
-      <section className="py-16 px-8">
+      <section className="px-8">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl font-semibold mb-8 text-center">Latest Papers</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {papers.map((paper) => (
-              <Link key={paper.id} href={`/papers/${paper.slug}`} className="block">
-                <div className="bg-white rounded-lg overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer">
-                  {paper.metadata?.image?.url && (
+          <div className="flex min-w-0">
+            {/* Most Recent Paper - Large Square (50% width) */}
+            {papers[0] && (
+              <div className="flex-[1_1_50%] min-w-0 border-r border-divider flex flex-col aspect-square" style={{ backgroundColor: '#FFFAF3' }}>
+                {/* Image in top half */}
+                <Link href={`/papers/${papers[0].slug}`} className="flex-[0_0_50%] p-6 pb-3 cursor-pointer">
+                  {papers[0].metadata?.image?.url && (
                     <img 
-                      src={paper.metadata.image.url} 
-                      alt={paper.title}
-                      className="w-full h-48 object-cover"
+                      src={papers[0].metadata.image.url} 
+                      alt={papers[0].title}
+                      className="w-full h-full object-cover"
                     />
                   )}
-                  <div className="p-6">
-                    <h3 className="text-xl font-medium mb-2">{paper.title}</h3>
-                    {paper.metadata?.author && (
-                      <p className="text-sm text-gray-500 mb-2">{paper.metadata.author}</p>
+                </Link>
+                {/* Text in bottom half */}
+                <div className="flex-1 px-6 pb-6 pt-3 flex flex-col overflow-hidden">
+                  <div className="flex-1 overflow-hidden">
+                    <Link href={`/papers/${papers[0].slug}`} className="cursor-pointer inline">
+                      <h3 className="text-xl font-medium mb-2 overflow-hidden text-ellipsis whitespace-nowrap">{papers[0].title}</h3>
+                    </Link>
+                    {papers[0].metadata?.author && (
+                      <Link href={`/papers/${papers[0].slug}`} className="cursor-pointer inline">
+                        <p className="text-sm text-gray-500 mb-2 overflow-hidden text-ellipsis whitespace-nowrap">{papers[0].metadata.author}</p>
+                      </Link>
                     )}
-                    {paper.metadata?.abstract && (
-                      <p className="text-gray-600 mb-4">{paper.metadata.abstract}</p>
+                    {papers[0].metadata?.abstract && (
+                      <Link href={`/papers/${papers[0].slug}`} className="cursor-pointer inline">
+                        <p className="text-gray-600 text-sm line-clamp-4 mb-4">{papers[0].metadata.abstract}</p>
+                      </Link>
                     )}
                   </div>
+                  <Link href={`/papers/${papers[0].slug}`} className="w-10 h-10 rounded-full flex items-center justify-center cursor-pointer" style={{ backgroundColor: 'var(--primary-mid)' }}>
+                    <span className="text-foreground">→</span>
+                  </Link>
                 </div>
-              </Link>
-            ))}
+              </div>
+            )}
+
+            {/* 2nd and 3rd Papers - Tall Rectangles (25% width each) */}
+            <div className="flex-[1_1_50%] min-w-0 flex">
+              {papers[1] && (
+                <div className="flex-1 min-w-0 border-r border-divider p-6 flex flex-col overflow-hidden" style={{ backgroundColor: '#FFFAF3' }}>
+                  <div className="flex-1 min-h-0">
+                    <Link href={`/papers/${papers[1].slug}`} className="cursor-pointer inline">
+                      <h3 className="text-lg font-medium mb-2 overflow-hidden text-ellipsis whitespace-nowrap">{papers[1].title}</h3>
+                    </Link>
+                    {papers[1].metadata?.author && (
+                      <Link href={`/papers/${papers[1].slug}`} className="cursor-pointer inline">
+                        <p className="text-sm text-gray-500 mb-2 overflow-hidden text-ellipsis whitespace-nowrap">{papers[1].metadata.author}</p>
+                      </Link>
+                    )}
+                    {papers[1].metadata?.abstract && (
+                      <Link href={`/papers/${papers[1].slug}`} className="cursor-pointer inline">
+                        <p className="text-gray-600 text-sm line-clamp-12 mb-4">{papers[1].metadata.abstract}</p>
+                      </Link>
+                    )}
+                  </div>
+                  <Link href={`/papers/${papers[1].slug}`} className="w-10 h-10 rounded-full flex items-center justify-center cursor-pointer" style={{ backgroundColor: 'var(--primary-mid)' }}>
+                    <span className="text-foreground">→</span>
+                  </Link>
+                </div>
+              )}
+
+              {papers[2] && (
+                <div className="flex-1 min-w-0 p-6 flex flex-col overflow-hidden">
+                  <div className="flex-1 min-h-0">
+                    <Link href={`/papers/${papers[2].slug}`} className="cursor-pointer inline">
+                      <h3 className="text-lg font-medium mb-2 overflow-hidden text-ellipsis whitespace-nowrap">{papers[2].title}</h3>
+                    </Link>
+                    {papers[2].metadata?.author && (
+                      <Link href={`/papers/${papers[2].slug}`} className="cursor-pointer inline">
+                        <p className="text-sm text-gray-500 mb-2 overflow-hidden text-ellipsis whitespace-nowrap">{papers[2].metadata.author}</p>
+                      </Link>
+                    )}
+                    {papers[2].metadata?.abstract && (
+                      <Link href={`/papers/${papers[2].slug}`} className="cursor-pointer inline">
+                        <p className="text-gray-600 text-sm line-clamp-12 mb-4">{papers[2].metadata.abstract}</p>
+                      </Link>
+                    )}
+                  </div>
+                  <Link href={`/papers/${papers[2].slug}`} className="w-10 h-10 rounded-full flex items-center justify-center cursor-pointer" style={{ backgroundColor: 'var(--primary-mid)' }}>
+                    <span className="text-foreground">→</span>
+                  </Link>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </section>
@@ -134,7 +185,7 @@ export default async function Home() {
       {/* Instagram Section */}
       <section className="py-16 px-8">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl font-semibold mb-8 text-center">From our Instagram</h2>
+          <h2 className="text-3xl font-semibold mb-8 text-center">Instagram block [try elfsight if keeping]</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {/* Placeholder Instagram posts - replace with actual Instagram API integration */}
             <div className="aspect-square bg-gray-200 rounded-lg flex items-center justify-center">

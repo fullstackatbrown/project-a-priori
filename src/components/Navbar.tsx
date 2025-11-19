@@ -30,7 +30,7 @@ export default function Navbar() {
 
   return (
     <nav className="mx-10 py-3 pt-5 text-center border-b border-divider">
-      <div className="md:flex justify-end mr-4">{currentDate}</div>
+      <div className="font-sans md:flex justify-end mr-4">{currentDate}</div>
       <div>
         <Link
           href="/"
@@ -43,7 +43,7 @@ export default function Navbar() {
 
       <div className="hidden md:flex justify-center mt-2 space-x-11 text-lg font-light text-foreground">
         <Link href="/" className="hover:text-gray-700 transition duration-300">HOME</Link>
-        <Link href="/journals" className="hover:text-gray-700 transition duration-300">JOURNALS</Link>
+        <Link href="/journals" className="hover:text-gray-700 transition duration-300">VOLUMES</Link>
         <Link href="/papers" className="hover:text-gray-700 transition duration-300">PAPERS</Link>
         <Link href="/about" className="hover:text-gray-700 transition duration-300">ABOUT</Link>
         <Link href="/staff" className="hover:text-gray-700 transition duration-300">STAFF</Link>
