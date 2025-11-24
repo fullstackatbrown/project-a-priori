@@ -10,8 +10,6 @@ export default async function Journals() {
     props: "slug,title,metadata,type",
     sort: "-metadata.date",
   });
-
-  console.log(volumes[0].metadata);
   
   /*
   return (
