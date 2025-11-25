@@ -1,7 +1,7 @@
 // src/app/journals/page.tsx
 import cosmic from "@/cosmic/client";
 import JournalsHomePage from "@/components/journals/JournalsGrid";
-import JournalPage from "@/components/journals/JournalPage";
+import JournalPage from "@/app/journals/[volume]/page";
 
 export default async function Journals() {
   const { objects: volumes } = await cosmic.objects.find({

@@ -72,7 +72,7 @@ function VolumeRow({ volume, isLatest = false }: { volume: Volume; isLatest?: bo
 
   return (
     <a
-      href={pdfUrl}
+      href={`/journals/${volume.slug}`}
       target="_blank"
       rel="noopener noreferrer"
       className="group block"

@@ -1,6 +1,6 @@
 "use client";
 
-import { Volume, JournalArticle } from "./JournalsGrid";
+import { Volume, JournalArticle } from "../../../../components/journals/JournalsGrid";
 import Link from "next/link";
 
 interface journalPageProps {
