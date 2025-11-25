@@ -20,6 +20,7 @@ export interface JournalArticle {
     starting_page: number;
     ending_page: number;
     author: string;
+    journal: Volume; 
   };
 }
 

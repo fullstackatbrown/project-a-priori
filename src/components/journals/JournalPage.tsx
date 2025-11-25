@@ -1,30 +1,21 @@
 "use client";
 
 import { Volume, JournalArticle } from "./JournalsGrid";
-import { useEffect, useState } from "react"; 
 import Link from "next/link";
-import cosmic from '@/cosmic/client';
 
-export default function JournalPage(volume: Volume) {
-    const [articles, setArticles] = useState<JournalArticle[]>([]);
+interface journalPageProps {
+    volume: Volume, 
+    articles: JournalArticle[]
+}
 
-    /* 
-    useEffect(() => {
-    async function loadArticles() {
-      if (!volume?.metadata?.table_of_contents) return;
-
-      const requests = volume.metadata.table_of_contents.map((id) =>
-        cosmic.objects.find({ id }).then(res => res.object)
-      );
-
-      const results = await Promise.all(requests);
-      setArticles(results);
+export default function JournalPage({volume, articles}: journalPageProps) {
+    const handleDownload = () => {
+        const pdfUrl = volume.metadata.pdf?.url;
+        if (!pdfUrl) {
+            console.error("PDF URL is missing");
+            return;
+        }
     }
-
-        loadArticles();
-    }, [volume]);
-
-    if (!articles.length) return <div>Loading...</div>; */ 
 
     return (
         <div className="flex min-w-screen justify-center">
@@ -92,7 +83,7 @@ export default function JournalPage(volume: Volume) {
                             </button>
 
                             {volume.metadata.pdf && (
-                                <button onClick={() => handleDownload(volume.metadata.pdf?.url)}>
+                                <button onClick={() => handleDownload()}>
                                     <div className="flex py-1 px-3 bg-primary-bright">
                                         <svg fill="white" width="18px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                             <path d="M12.5535 16.5061C12.4114 16.6615 12.2106 16.75 12 16.75C11.7894 16.75 11.5886 16.6615 11.4465 16.5061L7.44648 12.1311C7.16698 11.8254 7.18822 11.351 7.49392 11.0715C7.79963 10.792 8.27402 10.8132 8.55352 11.1189L11.25 14.0682V3C11.25 2.58579 11.5858 2.25 12 2.25C12.4142 2.25 12.75 2.58579 12.75 3V14.0682L15.4465 11.1189C15.726 10.8132 16.2004 10.792 16.5061 11.0715C16.8118 11.351 16.833 11.8254 16.5535 12.1311L12.5535 16.5061Z"/>
@@ -130,9 +121,9 @@ export default function JournalPage(volume: Volume) {
 
 function JournalArticleBlock(article: JournalArticle) {
     return(
-        <div className="flex-start">
+        <div className="flex-start pb-2">
             <p>
-                <span className="text-sm font-sans">
+                <span className="text-sm font-sans pr-1">
                     {article.title}
                 </span>
                 <span className="text-xs font-sans text-secondary">
