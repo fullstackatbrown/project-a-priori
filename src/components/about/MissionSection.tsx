@@ -1,8 +1,8 @@
-const MissionSection = () => (
+const MissionSection = ({ metadata }: { metadata: any }) => (
   <section className="bg-white rounded-xl shadow-md p-8 max-w-md w-full mx-auto mb-8 font-serif">
-    <h2 className="text-4xl mb-4 text-gray-800">Our Mission</h2>
+    <h2 className="text-4xl mb-4 text-gray-800">{metadata.title || "Our Mission"}</h2>
     <p className="text-gray-700 leading-relaxed">
-      Our mission is to empower users with insightful data and intuitive tools, making complex analysis accessible to everyone.
+      {metadata.mission_statement || "Our mission is to empower users..."}
     </p>
   </section>
 );
