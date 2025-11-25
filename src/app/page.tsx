@@ -16,9 +16,39 @@ interface Paper {
   };
 }
 
+interface JournalArticle {
+  id: string;
+  title: string;
+  metadata?: {
+    author?: string;
+    starting_page?: number;
+    ending_page?: number;
+  };
+}
+
+interface Journal {
+  id: string;
+  title: string;
+  slug: string;
+  metadata?: {
+    volume?: number;
+    publication_year?: string;
+    table_of_contents?: JournalArticle[];
+    pdf?: {
+      url: string;
+      imgix_url?: string;
+    };
+    cover?: {
+      url: string;
+      imgix_url?: string;
+    };
+  };
+}
+
 export default async function Home() {
 
   let papers: Paper[] = [];
+  let journal: Journal | null = null;
   let heroImage = '';
 
     // Fetch hero image
@@ -65,6 +95,20 @@ export default async function Home() {
     ];
   }
 
+  try {
+    // Fetch most recent journal (sorted by highest volume number)
+    const { objects } = await cosmic.objects
+      .find({ type: 'journals' })
+      .props('id,slug,title,metadata.volume,metadata.publication_year,metadata.table_of_contents,metadata.pdf,metadata.cover')
+      .sort('-metadata.volume')
+      .limit(1);
+    if (objects && objects.length > 0) {
+      journal = objects[0] as Journal;
+    }
+  } catch (error) {
+    console.error('Failed to fetch journal from Cosmic:', error);
+  }
+
   return (
     <div className="font-serif min-h-screen">
 
@@ -93,12 +137,12 @@ export default async function Home() {
                     </Link>
                     {papers[0].metadata?.author && (
                       <Link href={`/papers/${papers[0].slug}`} className="cursor-pointer inline">
-                        <p className="text-sm text-gray-500 mb-2 line-clamp-1">{papers[0].metadata.author}</p>
+                        <p className="text-sm mb-2 line-clamp-1" style={{ color: 'var(--secondary)' }}>{papers[0].metadata.author}</p>
                       </Link>
                     )}
                     {papers[0].metadata?.abstract && (
                       <Link href={`/papers/${papers[0].slug}`} className="cursor-pointer inline">
-                        <p className="text-gray-600 text-sm line-clamp-6 mb-4">{papers[0].metadata.abstract}</p>
+                        <p className="text-secondary text-sm line-clamp-6 mb-4">{papers[0].metadata.abstract}</p>
                       </Link>
                     )}
                   </div>
@@ -119,12 +163,12 @@ export default async function Home() {
                     </Link>
                     {papers[1].metadata?.author && (
                       <Link href={`/papers/${papers[1].slug}`} className="cursor-pointer inline">
-                        <p className="text-sm text-gray-500 mb-2 line-clamp-2">{papers[1].metadata.author}</p>
+                        <p className="text-sm mb-2 line-clamp-2" style={{ color: 'var(--secondary)' }}>{papers[1].metadata.author}</p>
                       </Link>
                     )}
                     {papers[1].metadata?.abstract && (
                       <Link href={`/papers/${papers[1].slug}`} className="cursor-pointer inline">
-                        <p className="text-gray-600 text-sm line-clamp-12 mb-4">{papers[1].metadata.abstract}</p>
+                        <p className="text-secondary text-sm line-clamp-12 mb-4">{papers[1].metadata.abstract}</p>
                       </Link>
                     )}
                   </div>
@@ -142,12 +186,12 @@ export default async function Home() {
                     </Link>
                     {papers[2].metadata?.author && (
                       <Link href={`/papers/${papers[2].slug}`} className="cursor-pointer inline">
-                        <p className="text-sm text-gray-500 mb-2 line-clamp-2">{papers[2].metadata.author}</p>
+                        <p className="text-sm mb-2 line-clamp-2" style={{ color: 'var(--secondary)' }}>{papers[2].metadata.author}</p>
                       </Link>
                     )}
                     {papers[2].metadata?.abstract && (
                       <Link href={`/papers/${papers[2].slug}`} className="cursor-pointer inline">
-                        <p className="text-gray-600 text-sm line-clamp-12 mb-4">{papers[2].metadata.abstract}</p>
+                        <p className="text-secondary text-sm line-clamp-12 mb-4">{papers[2].metadata.abstract}</p>
                       </Link>
                     )}
                   </div>
@@ -164,23 +208,69 @@ export default async function Home() {
       {/* Latest Volume Section */}
       <section className="py-16 px-8" style={{ backgroundColor: 'var(--primary-light)' }}>
         <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-            {/* Placeholder Image */}
-            <div className="aspect-square bg-gray-300 rounded-lg flex items-center justify-center">
-              <div className="text-center text-gray-600">
-                <div className="text-6xl mb-4">📖</div>
-                <p className="text-lg">Latest Volume Cover</p>
+          {journal ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+              {/* Cover Image - 1/4 width */}
+              <div className="md:col-span-1">
+                <a href={journal.metadata?.pdf?.url} target="_blank" rel="noopener noreferrer" className="block">
+                  {journal.metadata?.cover?.imgix_url ? (
+                    <img 
+                      src={journal.metadata.cover.imgix_url} 
+                      alt={journal.title}
+                      className="w-full h-auto hover:opacity-90 transition-opacity"
+                    />
+                  ) : (
+                    <div className="aspect-[3/4] bg-gray-300 rounded-lg flex items-center justify-center">
+                      <div className="text-center text-gray-600">
+                        <div className="text-6xl mb-4">📖</div>
+                        <p className="text-lg">Volume Cover</p>
+                      </div>
+                    </div>
+                  )}
+                </a>
+              </div>
+              
+              {/* Journal Title - 1/4 width */}
+              <div className="md:col-span-1">
+                <a href={journal.metadata?.pdf?.url} target="_blank" rel="noopener noreferrer" className="block hover:opacity-80 transition-opacity">
+                  <h2 className="text-3xl font-semibold text-foreground">
+                    In the latest issue: {journal.title} ({journal.metadata?.publication_year})
+                  </h2>
+                </a>
+              </div>
+              
+              {/* Table of Contents - 1/2 width */}
+              <div className="md:col-span-1">
+                {journal.metadata?.table_of_contents && journal.metadata.table_of_contents.length > 0 && (
+                  <ul className="space-y-2 list-disc list-inside text-secondary">
+                    {journal.metadata.table_of_contents.map((article) => (
+                      <li key={article.id} className="text-base">
+                        <span className="font-medium">{article.title}</span> by {article.metadata?.author}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </div>
-            
-            {/* Text Content */}
-            <div className="space-y-4">
-              <h2 className="text-3xl font-semibold text-[#1F1412]">In the latest issue: A Priori Volume VII 2024</h2>
-              <p className="text-lg text-[#1F1412] leading-relaxed">
-                papers/authors...
-              </p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+              {/* Placeholder Image */}
+              <div className="aspect-square bg-gray-300 rounded-lg flex items-center justify-center">
+                <div className="text-center text-gray-600">
+                  <div className="text-6xl mb-4">📖</div>
+                  <p className="text-lg">Latest Volume Cover</p>
+                </div>
+              </div>
+              
+              {/* Text Content */}
+              <div className="space-y-4">
+                <h2 className="text-3xl font-semibold text-[#1F1412]">In the latest issue: A Priori Volume VII 2024</h2>
+                <p className="text-lg text-[#1F1412] leading-relaxed">
+                  papers/authors...
+                </p>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
 
