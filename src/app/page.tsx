@@ -89,16 +89,16 @@ export default async function Home() {
                 <div className="flex-1 px-6 pb-6 pt-3 flex flex-col overflow-hidden">
                   <div className="flex-1 overflow-hidden">
                     <Link href={`/papers/${papers[0].slug}`} className="cursor-pointer inline">
-                      <h3 className="text-xl font-medium mb-2 overflow-hidden text-ellipsis whitespace-nowrap">{papers[0].title}</h3>
+                      <h3 className="text-xl font-medium mb-2 line-clamp-2">{papers[0].title}</h3>
                     </Link>
                     {papers[0].metadata?.author && (
                       <Link href={`/papers/${papers[0].slug}`} className="cursor-pointer inline">
-                        <p className="text-sm text-gray-500 mb-2 overflow-hidden text-ellipsis whitespace-nowrap">{papers[0].metadata.author}</p>
+                        <p className="text-sm text-gray-500 mb-2 line-clamp-1">{papers[0].metadata.author}</p>
                       </Link>
                     )}
                     {papers[0].metadata?.abstract && (
                       <Link href={`/papers/${papers[0].slug}`} className="cursor-pointer inline">
-                        <p className="text-gray-600 text-sm line-clamp-4 mb-4">{papers[0].metadata.abstract}</p>
+                        <p className="text-gray-600 text-sm line-clamp-6 mb-4">{papers[0].metadata.abstract}</p>
                       </Link>
                     )}
                   </div>
@@ -115,11 +115,11 @@ export default async function Home() {
                 <div className="flex-1 min-w-0 border-r border-divider p-6 flex flex-col overflow-hidden" style={{ backgroundColor: '#FFFAF3' }}>
                   <div className="flex-1 min-h-0">
                     <Link href={`/papers/${papers[1].slug}`} className="cursor-pointer inline">
-                      <h3 className="text-lg font-medium mb-2 overflow-hidden text-ellipsis whitespace-nowrap">{papers[1].title}</h3>
+                      <h3 className="text-lg font-medium mb-2 line-clamp-4">{papers[1].title}</h3>
                     </Link>
                     {papers[1].metadata?.author && (
                       <Link href={`/papers/${papers[1].slug}`} className="cursor-pointer inline">
-                        <p className="text-sm text-gray-500 mb-2 overflow-hidden text-ellipsis whitespace-nowrap">{papers[1].metadata.author}</p>
+                        <p className="text-sm text-gray-500 mb-2 line-clamp-2">{papers[1].metadata.author}</p>
                       </Link>
                     )}
                     {papers[1].metadata?.abstract && (
@@ -138,11 +138,11 @@ export default async function Home() {
                 <div className="flex-1 min-w-0 p-6 flex flex-col overflow-hidden">
                   <div className="flex-1 min-h-0">
                     <Link href={`/papers/${papers[2].slug}`} className="cursor-pointer inline">
-                      <h3 className="text-lg font-medium mb-2 overflow-hidden text-ellipsis whitespace-nowrap">{papers[2].title}</h3>
+                      <h3 className="text-lg font-medium mb-2 line-clamp-4">{papers[2].title}</h3>
                     </Link>
                     {papers[2].metadata?.author && (
                       <Link href={`/papers/${papers[2].slug}`} className="cursor-pointer inline">
-                        <p className="text-sm text-gray-500 mb-2 overflow-hidden text-ellipsis whitespace-nowrap">{papers[2].metadata.author}</p>
+                        <p className="text-sm text-gray-500 mb-2 line-clamp-2">{papers[2].metadata.author}</p>
                       </Link>
                     )}
                     {papers[2].metadata?.abstract && (
