@@ -6,9 +6,10 @@ interface Paper {
   title: string;
   slug: string;
   metadata?: {
-    abstract?: string;
     author?: string;
-    image?: {
+    abstract?: string;
+    published_date?: string;
+    thumbnail?: {
       url: string;
       imgix_url?: string;
     };
@@ -33,11 +34,12 @@ export default async function Home() {
 
   try {
     // Fetch papers
-    const { objects } = await cosmic.objects.find({
-      type: 'papers',
-      sort: '-created_at'
-    });
+    const { objects } = await cosmic.objects
+      .find({ type: 'papers' })
+      .props('id,slug,title,metadata.author,metadata.abstract,metadata.published_date,metadata.thumbnail')
+      .sort('-metadata.published_date');
     papers = objects as Paper[];
+    console.log(objects.map((o: any) => o.metadata?.published_date))
   } catch (error) {
     console.error('Failed to fetch papers from Cosmic:', error);
     // Fallback to placeholder papers
@@ -74,12 +76,12 @@ export default async function Home() {
             {papers[0] && (
               <div className="flex-[1_1_50%] min-w-0 border-r border-divider flex flex-col aspect-square" style={{ backgroundColor: '#FFFAF3' }}>
                 {/* Image in top half */}
-                <Link href={`/papers/${papers[0].slug}`} className="flex-[0_0_50%] p-6 pb-3 cursor-pointer">
-                  {papers[0].metadata?.image?.url && (
+                <Link href={`/papers/${papers[0].slug}`} className="flex-[0_0_50%] p-6 pb-3 cursor-pointer overflow-hidden">
+                  {papers[0].metadata?.thumbnail?.imgix_url && (
                     <img 
-                      src={papers[0].metadata.image.url} 
+                      src={papers[0].metadata.thumbnail.imgix_url} 
                       alt={papers[0].title}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover object-center"
                     />
                   )}
                 </Link>
