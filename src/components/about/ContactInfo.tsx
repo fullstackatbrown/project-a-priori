@@ -1,4 +1,4 @@
-const ContactInfo = () => (
+const ContactInfo = ({ metadata }: { metadata: any }) => (
   <section className="bg-white rounded-xl shadow-md p-8 max-w-md w-full mx-auto font-serif">
     <h2 className="text-4xl mb-4 text-gray-800">Contact Us</h2>
     <div className="space-y-3">
@@ -11,7 +11,7 @@ const ContactInfo = () => (
           </svg>
         </span>
         <a href="mailto:info@example.com" className="hover:underline font-medium">
-          info@example.com
+          {metadata.email || ""}
         </a>
       </div>
       <div className="flex items-center space-x-3">
@@ -21,7 +21,7 @@ const ContactInfo = () => (
           </svg>
         </span>
         <a href="https://twitter.com/example" className="hover:underline font-medium" target="_blank" rel="noopener noreferrer">
-          @example
+          {metadata.instagram || ""}
         </a>
       </div>
     </div>

@@ -15,23 +15,25 @@ export default function PaperCard({ paper }: PaperCardProps) {
   return (
     <Link 
       href={`/papers/${paper.slug}`}
-      className="block group"
+      className="block group h-full"
     >
-      <article className="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden">
+      <article className="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden h-full flex flex-col">
         {/* Thumbnail */}
-        {paper.thumbnail && (
-          <div className="aspect-video w-full overflow-hidden">
+        {paper.thumbnail ? (
+          <div className="aspect-video w-full overflow-hidden flex-shrink-0">
             <img
               src={paper.thumbnail}
               alt={paper.title}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
             />
           </div>
+        ) : (
+          <div className="aspect-video w-full bg-gray-200 flex-shrink-0"></div>
         )}
         
-        <div className="p-6">
+        <div className="p-6 flex flex-col flex-grow">
           {/* Header */}
-          <header className="mb-4">
+          <header className="mb-4 flex-grow">
             <h2 
               className="text-xl font-bold text-gray-900 mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors"
             >
@@ -46,13 +48,6 @@ export default function PaperCard({ paper }: PaperCardProps) {
               </div>
             </div>
           </header>
-
-          {/* Abstract */}
-          <div className="mb-4">
-            <p className="text-gray-700 text-sm leading-relaxed line-clamp-3">
-              {paper.abstract || ''}
-            </p>
-          </div>
 
           {/* Tags */}
           {paper.tags && paper.tags.length > 0 && (
@@ -74,7 +69,7 @@ export default function PaperCard({ paper }: PaperCardProps) {
           )}
 
           {/* Footer */}
-          <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+          <div className="flex items-center justify-between pt-4 border-t border-gray-100 mt-auto">
             <div className="flex items-center text-sm text-gray-500">
               <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
