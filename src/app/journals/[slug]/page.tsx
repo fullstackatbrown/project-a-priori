@@ -1,14 +1,32 @@
 "use client";
 
-import { Volume, JournalArticle } from "../../../../components/journals/JournalsGrid";
+import { Volume, JournalArticle } from "../../../components/journals/JournalsGrid";
+import cosmic from "@/cosmic/client"; 
 import Link from "next/link";
+import { useParams } from "next/navigation"
 
 interface journalPageProps {
     volume: Volume, 
     articles: JournalArticle[]
 }
 
-export default function JournalPage({volume, articles}: journalPageProps) {
+export default async function JournalPage() {
+    const { slug } = useParams<{slug: string}>(); 
+    const volume = await cosmic.objects.findOne({slug: slug}); 
+
+    const { objects: unsortedArticles } = await cosmic.objects.find({
+        type: "journal-articles", 
+        props: "starting_page,ending_page,author,journal",
+        sort: "-metadata.starting_page",
+        "metadata.journal": volume.id, 
+    }); 
+  
+    const articles = [...unsortedArticles].sort(
+        (a, b) =>
+        parseInt(a.metadata.starting_page || "0") -
+        parseInt(b.metadata.starting_page || "0")
+    );
+
     const handleDownload = () => {
         const pdfUrl = volume.metadata.pdf?.url;
         if (!pdfUrl) {
@@ -37,7 +55,7 @@ export default function JournalPage({volume, articles}: journalPageProps) {
                             { /* to fix: unsure of what link to put here*/}
                             <div className="flex items-center">
                                 <Link href="/journals">
-                                    <p className="text-secondary pr-1 pt-1 font-sans text-sm">https://www.brownapriori.org/volume/8</p>
+                                    <p className="text-secondary pr-1 pt-1 font-sans text-sm">https://www.brownapriori.org/journals/${volume.slug}</p>
                                 </Link>
                                 { /* to add: functionality */}
                                 <button>
