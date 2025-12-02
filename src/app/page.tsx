@@ -205,7 +205,7 @@ export default async function Home() {
                     <img 
                       src={journal.metadata.cover.imgix_url} 
                       alt={journal.title}
-                      className="w-full h-auto hover:opacity-90 transition-opacity"
+                      className="w-full h-auto border border-black"
                     />
                   ) : (
                     <div className="aspect-[3/4] bg-gray-300 rounded-lg flex items-center justify-center">
