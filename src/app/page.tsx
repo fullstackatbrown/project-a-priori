@@ -222,7 +222,8 @@ export default async function Home() {
               <div className="md:col-span-1">
                 <a href={journal.metadata?.pdf?.url} target="_blank" rel="noopener noreferrer" className="block hover:opacity-80 transition-opacity">
                   <h2 className="text-3xl font-semibold text-foreground">
-                    In the latest issue: {journal.title} ({journal.metadata?.publication_year})
+                    In the latest issue:
+                    <span className="block mt-4">{journal.title} ({journal.metadata?.publication_year})</span>
                   </h2>
                 </a>
               </div>
