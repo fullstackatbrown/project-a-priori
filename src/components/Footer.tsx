@@ -12,7 +12,7 @@ export default function Footer() {
                 {/* Link needed here */}
                 <li><a href="#" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">Publication schedule</a></li>
                 {/* Link needed here */}
-                <li><a href="#" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">Past journals</a></li>
+                <li><Link href="/journals" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">Past journals</Link></li>
               </ul>
             </div>
             <div>
