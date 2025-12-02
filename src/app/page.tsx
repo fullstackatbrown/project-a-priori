@@ -69,7 +69,7 @@ export default async function Home() {
       .props('id,slug,title,metadata.author,metadata.abstract,metadata.published_date,metadata.thumbnail')
       .sort('-metadata.published_date');
     papers = objects as Paper[];
-    console.log(objects.map((o: any) => o.metadata?.published_date))
+    // console.log(objects.map((o: any) => o.metadata?.published_date))
   } catch (error) {
     console.error('Failed to fetch papers from Cosmic:', error);
     // Fallback to placeholder papers
@@ -210,7 +210,7 @@ export default async function Home() {
         <div className="max-w-6xl mx-auto">
           {journal ? (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
-              {/* Cover Image - 1/4 width */}
+              {/* Cover Image */}
               <div className="md:col-span-1">
                 <a href={journal.metadata?.pdf?.url} target="_blank" rel="noopener noreferrer" className="block">
                   {journal.metadata?.cover?.imgix_url ? (
@@ -230,7 +230,7 @@ export default async function Home() {
                 </a>
               </div>
               
-              {/* Journal Title - 1/4 width */}
+              {/* Journal Title */}
               <div className="md:col-span-1">
                 <a href={journal.metadata?.pdf?.url} target="_blank" rel="noopener noreferrer" className="block hover:opacity-80 transition-opacity">
                   <h2 className="text-3xl font-semibold text-foreground">
@@ -239,13 +239,13 @@ export default async function Home() {
                 </a>
               </div>
               
-              {/* Table of Contents - 1/2 width */}
+              {/* Table of Contents */}
               <div className="md:col-span-1">
                 {journal.metadata?.table_of_contents && journal.metadata.table_of_contents.length > 0 && (
                   <ul className="space-y-2 list-disc list-inside text-secondary">
                     {journal.metadata.table_of_contents.map((article) => (
                       <li key={article.id} className="text-base">
-                        <span className="font-medium">{article.title}</span> by {article.metadata?.author}
+                        {article.metadata?.author}: {article.title}
                       </li>
                     ))}
                   </ul>
