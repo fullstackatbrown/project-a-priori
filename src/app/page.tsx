@@ -132,19 +132,15 @@ export default async function Home() {
                 {/* Text in bottom half */}
                 <div className="flex-1 px-6 pb-6 pt-3 flex flex-col overflow-hidden">
                   <div className="flex-1 overflow-hidden">
-                    <Link href={`/papers/${papers[0].slug}`} className="cursor-pointer inline">
+                    <Link href={`/papers/${papers[0].slug}`} className="block hover:opacity-80 transition-opacity cursor-pointer">
                       <h3 className="text-xl font-medium mb-2 line-clamp-2">{papers[0].title}</h3>
-                    </Link>
-                    {papers[0].metadata?.author && (
-                      <Link href={`/papers/${papers[0].slug}`} className="cursor-pointer inline">
+                      {papers[0].metadata?.author && (
                         <p className="text-sm mb-2 line-clamp-1" style={{ color: 'var(--secondary)' }}>{papers[0].metadata.author}</p>
-                      </Link>
-                    )}
-                    {papers[0].metadata?.abstract && (
-                      <Link href={`/papers/${papers[0].slug}`} className="cursor-pointer inline">
+                      )}
+                      {papers[0].metadata?.abstract && (
                         <p className="text-secondary text-sm line-clamp-6 mb-4">{papers[0].metadata.abstract}</p>
-                      </Link>
-                    )}
+                      )}
+                    </Link>
                   </div>
                   <Link href={`/papers/${papers[0].slug}`} className="w-10 h-10 rounded-full flex items-center justify-center cursor-pointer" style={{ backgroundColor: 'var(--primary-mid)' }}>
                     <span className="text-foreground">→</span>
@@ -158,19 +154,15 @@ export default async function Home() {
               {papers[1] && (
                 <div className="flex-1 min-w-0 border-r border-divider p-6 flex flex-col overflow-hidden" style={{ backgroundColor: '#FFFAF3' }}>
                   <div className="flex-1 min-h-0">
-                    <Link href={`/papers/${papers[1].slug}`} className="cursor-pointer inline">
+                    <Link href={`/papers/${papers[1].slug}`} className="block hover:opacity-80 transition-opacity cursor-pointer">
                       <h3 className="text-lg font-medium mb-2 line-clamp-4">{papers[1].title}</h3>
-                    </Link>
-                    {papers[1].metadata?.author && (
-                      <Link href={`/papers/${papers[1].slug}`} className="cursor-pointer inline">
+                      {papers[1].metadata?.author && (
                         <p className="text-sm mb-2 line-clamp-2" style={{ color: 'var(--secondary)' }}>{papers[1].metadata.author}</p>
-                      </Link>
-                    )}
-                    {papers[1].metadata?.abstract && (
-                      <Link href={`/papers/${papers[1].slug}`} className="cursor-pointer inline">
+                      )}
+                      {papers[1].metadata?.abstract && (
                         <p className="text-secondary text-sm line-clamp-12 mb-4">{papers[1].metadata.abstract}</p>
-                      </Link>
-                    )}
+                      )}
+                    </Link>
                   </div>
                   <Link href={`/papers/${papers[1].slug}`} className="w-10 h-10 rounded-full flex items-center justify-center cursor-pointer" style={{ backgroundColor: 'var(--primary-mid)' }}>
                     <span className="text-foreground">→</span>
@@ -181,19 +173,15 @@ export default async function Home() {
               {papers[2] && (
                 <div className="flex-1 min-w-0 p-6 flex flex-col overflow-hidden">
                   <div className="flex-1 min-h-0">
-                    <Link href={`/papers/${papers[2].slug}`} className="cursor-pointer inline">
+                    <Link href={`/papers/${papers[2].slug}`} className="block hover:opacity-80 transition-opacity cursor-pointer">
                       <h3 className="text-lg font-medium mb-2 line-clamp-4">{papers[2].title}</h3>
-                    </Link>
-                    {papers[2].metadata?.author && (
-                      <Link href={`/papers/${papers[2].slug}`} className="cursor-pointer inline">
+                      {papers[2].metadata?.author && (
                         <p className="text-sm mb-2 line-clamp-2" style={{ color: 'var(--secondary)' }}>{papers[2].metadata.author}</p>
-                      </Link>
-                    )}
-                    {papers[2].metadata?.abstract && (
-                      <Link href={`/papers/${papers[2].slug}`} className="cursor-pointer inline">
+                      )}
+                      {papers[2].metadata?.abstract && (
                         <p className="text-secondary text-sm line-clamp-12 mb-4">{papers[2].metadata.abstract}</p>
-                      </Link>
-                    )}
+                      )}
+                    </Link>
                   </div>
                   <Link href={`/papers/${papers[2].slug}`} className="w-10 h-10 rounded-full flex items-center justify-center cursor-pointer" style={{ backgroundColor: 'var(--primary-mid)' }}>
                     <span className="text-foreground">→</span>
