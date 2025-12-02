@@ -78,7 +78,7 @@ function VolumeRow({ volume, isLatest = false }: { volume: Volume; isLatest?: bo
       rel="noopener noreferrer"
       className="group block"
     >
-      <div className="flex items-center gap-8 py-8 border-b hover:bg-[var(--primary-light)]/30 transition">
+      <div className="flex items-center gap-8 px-4 py-8 border-b hover:bg-[var(--primary-light)]/30 transition">
         {/* Cover */}
         <div className="flex-shrink-0">
           {isLatest && coverUrl && (
