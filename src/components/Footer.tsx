@@ -2,7 +2,7 @@
 import Link from 'next/link';
 
 export default function Footer() {
-  return (<section className="py-16 px-8 bg-[var(--color-secondary)] border-t border-[var(--color-divider)]">
+  return (<section className="py-16 px-8 bg-[var(--color-secondary)] border-t border-[var(--color-divider)] font-serif">
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>
@@ -12,7 +12,7 @@ export default function Footer() {
                 {/* Link needed here */}
                 <li><a href="#" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">Publication schedule</a></li>
                 {/* Link needed here */}
-                <li><a href="#" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">Past journals</a></li>
+                <li><Link href="/journals" className="text-[var(--color-background)] hover:text-[var(--color-primary-light)]">Past journals</Link></li>
               </ul>
             </div>
             <div>
