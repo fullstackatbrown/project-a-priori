@@ -142,8 +142,10 @@ export default async function Home() {
                       )}
                     </Link>
                   </div>
-                  <Link href={`/papers/${papers[0].slug}`} className="w-10 h-10 rounded-full flex items-center justify-center cursor-pointer" style={{ backgroundColor: 'var(--primary-mid)' }}>
-                    <span className="text-foreground">→</span>
+                  <Link href={`/papers/${papers[0].slug}`} className="w-10 h-10 rounded-full flex items-center justify-center cursor-pointer hover:opacity-80 transition-opacity" style={{ backgroundColor: 'var(--primary-mid)' }}>
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M4 2 L12 8 M4 14 L12 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                    </svg>
                   </Link>
                 </div>
               </div>
@@ -164,14 +166,16 @@ export default async function Home() {
                       )}
                     </Link>
                   </div>
-                  <Link href={`/papers/${papers[1].slug}`} className="w-10 h-10 rounded-full flex items-center justify-center cursor-pointer" style={{ backgroundColor: 'var(--primary-mid)' }}>
-                    <span className="text-foreground">→</span>
+                  <Link href={`/papers/${papers[1].slug}`} className="w-10 h-10 rounded-full flex items-center justify-center cursor-pointer hover:opacity-80 transition-opacity" style={{ backgroundColor: 'var(--primary-mid)' }}>
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M4 2 L12 8 M4 14 L12 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                    </svg>
                   </Link>
                 </div>
               )}
 
               {papers[2] && (
-                <div className="flex-1 min-w-0 p-6 flex flex-col overflow-hidden">
+                <div className="flex-1 min-w-0 border-r border-transparent p-6 flex flex-col overflow-hidden">
                   <div className="flex-1 min-h-0">
                     <Link href={`/papers/${papers[2].slug}`} className="block hover:opacity-80 transition-opacity cursor-pointer">
                       <h3 className="text-lg font-medium mb-2 line-clamp-4">{papers[2].title}</h3>
@@ -183,8 +187,10 @@ export default async function Home() {
                       )}
                     </Link>
                   </div>
-                  <Link href={`/papers/${papers[2].slug}`} className="w-10 h-10 rounded-full flex items-center justify-center cursor-pointer" style={{ backgroundColor: 'var(--primary-mid)' }}>
-                    <span className="text-foreground">→</span>
+                  <Link href={`/papers/${papers[2].slug}`} className="w-10 h-10 rounded-full flex items-center justify-center cursor-pointer hover:opacity-80 transition-opacity" style={{ backgroundColor: 'var(--primary-mid)' }}>
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M4 2 L12 8 M4 14 L12 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                    </svg>
                   </Link>
                 </div>
               )}
