@@ -118,7 +118,7 @@ export default async function Home() {
           <div className="flex min-w-0">
             {/* Most Recent Paper - Large Square (50% width) */}
             {papers[0] && (
-              <div className="flex-[1_1_50%] min-w-0 border-r border-divider flex flex-col aspect-square" style={{ backgroundColor: '#FFFAF3' }}>
+              <div className="flex-[1_1_50%] min-w-0 border-r border-divider border-l flex flex-col aspect-square" style={{ backgroundColor: 'var(--background)', borderLeftColor: 'var(--background)' }}>
                 {/* Image in top half */}
                 <Link href={`/papers/${papers[0].slug}`} className="flex-[0_0_50%] p-6 pb-3 cursor-pointer overflow-hidden">
                   {papers[0].metadata?.thumbnail?.imgix_url && (
@@ -154,7 +154,7 @@ export default async function Home() {
             {/* 2nd and 3rd Papers - Tall Rectangles (25% width each) */}
             <div className="flex-[1_1_50%] min-w-0 flex">
               {papers[1] && (
-                <div className="flex-1 min-w-0 border-r border-divider p-6 flex flex-col overflow-hidden" style={{ backgroundColor: '#FFFAF3' }}>
+                <div className="flex-1 min-w-0 border-r border-divider p-6 flex flex-col overflow-hidden" style={{ backgroundColor: 'var(--background)' }}>
                   <div className="flex-1 min-h-0">
                     <Link href={`/papers/${papers[1].slug}`} className="block hover:opacity-80 transition-opacity cursor-pointer">
                       <h3 className="text-lg font-medium mb-2 line-clamp-4">{papers[1].title}</h3>
@@ -175,7 +175,7 @@ export default async function Home() {
               )}
 
               {papers[2] && (
-                <div className="flex-1 min-w-0 border-r border-transparent p-6 flex flex-col overflow-hidden">
+                <div className="flex-1 min-w-0 border-r p-6 flex flex-col overflow-hidden" style={{ borderRightColor: 'var(--background)', backgroundColor: 'var(--background)' }}>
                   <div className="flex-1 min-h-0">
                     <Link href={`/papers/${papers[2].slug}`} className="block hover:opacity-80 transition-opacity cursor-pointer">
                       <h3 className="text-lg font-medium mb-2 line-clamp-4">{papers[2].title}</h3>
@@ -259,8 +259,8 @@ export default async function Home() {
               
               {/* Text Content */}
               <div className="space-y-4">
-                <h2 className="text-3xl font-semibold text-[#1F1412]">In the latest issue: A Priori Volume VII 2024</h2>
-                <p className="text-lg text-[#1F1412] leading-relaxed">
+                <h2 className="text-3xl font-semibold text-foreground">In the latest issue: A Priori Volume VII 2024</h2>
+                <p className="text-lg text-foreground leading-relaxed">
                   papers/authors...
                 </p>
               </div>
