@@ -1,5 +1,6 @@
 import { AdvancedSearchParams, SearchField, SearchItem } from '@/lib/cosmic-papers';
 import { useState } from 'react';
+import Image from 'next/image';
 
 export interface PaperSearchPanelProps {
   searchQuery: AdvancedSearchParams;
@@ -12,81 +13,184 @@ const defaultSearchItem: SearchItem = {
   searchTerm: ""
 };
 
+const STYLES_PTS = {
+  border: "border border-[#9F9393] focus:ring-1 focus:ring-[#9F9393] outline-none",
+  inputText:  "w-full px-4 py-3 text-black placeholder-[#9F9393] placeholder:italic",
+  selectText: "w-full px-4 py-3 text-black appearance-none",
+  dateText:   "w-44 px-4 py-3 uppercase text-black placeholder-[#9F9393]",
+  heading: "uppercase text-left",
+};
+
+const STYLES = {
+  input:    `${STYLES_PTS.border} ${STYLES_PTS.inputText}`,
+  select:   `${STYLES_PTS.border} ${STYLES_PTS.selectText}`,
+  date:     `${STYLES_PTS.border} ${STYLES_PTS.dateText}`,
+  heading:  `${STYLES_PTS.heading}`,
+};
+
 export default function PaperSearchPanel(
   { searchQuery, setSearchQuery, onSubmit }: PaperSearchPanelProps
 ) {
+  const [newItemField, setNewItemField] = useState<SearchField>(defaultSearchItem.field);
+  const [newItemTerm, setNewItemTerm] = useState(defaultSearchItem.searchTerm);
+
+  const addSearchItem = () => {
+    const item: SearchItem = {
+      field: newItemField,
+      searchTerm: newItemTerm
+    };
+    setSearchQuery({
+      ...searchQuery,
+      searchItems: [...searchQuery.searchItems, item]
+    });
+    // Reset the new item inputs
+    setNewItemField(defaultSearchItem.field);
+    setNewItemTerm(defaultSearchItem.searchTerm);
+  };
+
+  const removeSearchItem = (index: number) => {
+    setSearchQuery({
+      ...searchQuery,
+      searchItems: searchQuery.searchItems.filter((_, i) => i !== index)
+    });
+  };
+
+  const updateSearchItem = (index: number, field: keyof SearchItem, value: string) => {
+    const items = searchQuery.searchItems;
+    items[index] = { ...items[index], [field]: value };
+    setSearchQuery({
+      ...searchQuery,
+      searchItems: items
+    });
+  };
+
   return (
-    <div className="px-4 py-10 border border-gray-300 rounded-lg mt-4 bg-gray-50">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label className="block mb-1 font-medium">Author</label>
-          <input
-            type="text"
-            className="w-full p-2 border border-gray-300 rounded-lg"
-            placeholder="author1, author2, ...."
-            value={searchQuery.author || ''}
-            onChange={(e) => setSearchQuery({ ...searchQuery, author: e.target.value })}
-          />
+    <div className="px-8 py-8 border border-[#9F9393] mt-8">
+      {/* Headers */}
+      <div className="mb-6">
+        <div className="grid grid-cols-[1fr_7rem_2.5rem] gap-4 mb-2">
+          <label className="uppercase text-left">
+            Terms
+          </label>
+          <label className="uppercase text-left">
+            Field
+          </label>
+          <div />
         </div>
-        <div>
-          <label className="block mb-1 font-medium">Abstract</label>
-          <input
-            type="text"
-            className="w-full p-2 border border-gray-300 rounded-lg"
-            placeholder="Search abstract"
-            value={searchQuery.abstract || ''}
-            onChange={(e) => setSearchQuery({ ...searchQuery, abstract: e.target.value })}
-          />
-        </div>
-        <div>
-          <label className="block mb-1 font-medium">Title</label>
-          <input
-            type="text"
-            className="w-full p-2 border border-gray-300 rounded-lg"
-            placeholder="Search title"
-            value={searchQuery.title || ''}
-            onChange={(e) => setSearchQuery({ ...searchQuery, title: e.target.value })}
-          />
-        </div>
-        <div>
-          <label className="block mb-1 font-medium">Content</label>
-          <input
-            type="text"
-            className="w-full p-2 border border-gray-300 rounded-lg"
-            placeholder="Search content"
-            value={searchQuery.content || ''}
-            onChange={(e) => setSearchQuery({ ...searchQuery, content: e.target.value })}
-          />
-        </div>
-        <div>
-          <label className="block mb-1 font-medium">Date Range</label>
-          <div className="flex gap-2">
+
+        {/* Dynamic search items (GRID) */}
+        {searchQuery.searchItems.map((item, i) => (
+          <div key={i} className="grid grid-cols-[1fr_7rem_2.5rem] gap-4 mb-3 items-center">
             <input
-              type="date"
-              className="w-full p-2 border border-gray-300 rounded-lg uppercase"
-              max={searchQuery.to || ''}
-              value={searchQuery.from || ''}
-              onChange={(e) => setSearchQuery({ ...searchQuery, from: e.target.value })}
+              type="text"
+              placeholder="Enter search term"
+              className={STYLES.input}
+              value={item.searchTerm}
+              onChange={(e) => updateSearchItem(i, "searchTerm", e.target.value)}
             />
-            <input
-              type="date"
-              className="w-full p-2 border border-gray-300 rounded-lg uppercase"
-              min={searchQuery.from || ''}
-              value={searchQuery.to || ''}
-              onChange={(e) => setSearchQuery({ ...searchQuery, to: e.target.value })}
-            />
+            <select
+              className={STYLES.select}
+              value={item.field}
+              onChange={(e) => updateSearchItem(i, "field", e.target.value)}
+              aria-label={`Field for term ${i + 1}`}
+            >
+              <option value="anywhere">Anywhere</option>
+              <option value="title">Title</option>
+              <option value="author">Author</option>
+              <option value="abstract">Abstract</option>
+              <option value="content">Content</option>
+            </select>
+
+            <button
+              type="button"
+              aria-label="Remove"
+              onClick={() => removeSearchItem(i)}
+              className="inline-flex h-10 w-10 items-center justify-center"
+            >
+              <Image src="/circle-x.svg" alt="Remove" width={25} height={25} className="text-black" />
+            </button>
           </div>
-        </div>
-        <div>
-          <label className="block mb-1 font-medium">Keywords</label>
+        ))}
+
+        {/* Always visible new item row (GRID) */}
+        <div className="grid grid-cols-[1fr_7rem_2.5rem] gap-4 mb-3 items-center">
           <input
             type="text"
-            className="w-full p-2 border border-gray-300 rounded-lg"
-            placeholder="tag1, tag2, ...."
-            value={searchQuery.tags || ''}
-            onChange={(e) => setSearchQuery({ ...searchQuery, tags: e.target.value })}
+            placeholder="Enter search term"
+            className={STYLES.input}
+            value={newItemTerm}
+            onChange={(e) => setNewItemTerm(e.target.value)}
+          />
+          <select
+            className={STYLES.select}
+            value={newItemField}
+            onChange={(e) => setNewItemField(e.target.value as SearchField)}
+          >
+            <option value="anywhere">Anywhere</option>
+            <option value="title">Title</option>
+            <option value="author">Author</option>
+            <option value="abstract">Abstract</option>
+            <option value="content">Content</option>
+          </select>
+
+          <button
+            type="button"
+            aria-label="Add"
+            onClick={addSearchItem}
+            disabled={newItemTerm.trim() === ""}
+            className="inline-flex h-10 w-10 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Image src="/circle-plus.svg" alt="Add" width={25} height={25} />
+          </button>
+        </div>
+      </div>
+
+      {/* Publication Date */}
+      <div className="mb-6">
+        <label className={`block mb-2 ${STYLES.heading}`}>
+          Publication Date
+        </label>
+        <div className="flex flex-wrap items-center gap-3">
+          <input
+            type="date"
+            className={STYLES.date}
+            max={searchQuery.to || ''}
+            value={searchQuery.from || ''}
+            onChange={(e) => setSearchQuery({ ...searchQuery, from: e.target.value })}
+          />
+          <span className="text-black">to</span>
+          <input
+            type="date"
+            className={STYLES.date}
+            min={searchQuery.from || ''}
+            value={searchQuery.to || ''}
+            onChange={(e) => setSearchQuery({ ...searchQuery, to: e.target.value })}
           />
         </div>
+      </div>
+
+      {/* Keywords */}
+      <div className="mb-6">
+        <label className={`block mb-2 ${STYLES.heading}`}>
+          Keywords
+        </label>
+        <input
+          type="text"
+          placeholder="Separate each tag with a comma"
+          className={STYLES.input}
+          value={searchQuery.tags || ""}
+          onChange={(e) => setSearchQuery({ ...searchQuery, tags: e.target.value })}
+        />
+      </div>
+
+      {/* Submit */}
+      <div className="flex justify-end">
+        <button
+          onClick={onSubmit}
+          className="bg-[var(--primary-bright)] px-5 py-3 text-white focus:outline-none focus:ring-3 focus:ring-[#9F9393]"
+        >
+          Submit advanced search
+        </button>
       </div>
     </div>
   );
