@@ -6,6 +6,7 @@ export interface PaperSearchPanelProps {
   searchQuery: AdvancedSearchParams;
   setSearchQuery: (query: AdvancedSearchParams) => void;
   onSubmit: () => void;
+  loading: boolean;
 }
 
 const defaultSearchItem: SearchItem = {
@@ -32,7 +33,7 @@ const STYLES = {
 };
 
 export default function PaperSearchPanel(
-  { searchQuery, setSearchQuery, onSubmit }: PaperSearchPanelProps
+  { searchQuery, setSearchQuery, onSubmit, loading }: PaperSearchPanelProps
 ) {
   const [newItemField, setNewItemField] = useState<SearchField>(defaultSearchItem.field);
   const [newItemTerm, setNewItemTerm] = useState(defaultSearchItem.searchTerm);
@@ -193,9 +194,10 @@ export default function PaperSearchPanel(
       <div className="flex justify-end">
         <button
           onClick={onSubmit}
+          disabled={loading}
           className="bg-[var(--primary-bright)] px-5 py-3 text-white focus:outline-none focus:ring-3 focus:ring-[#9F9393]"
         >
-          Submit advanced search
+          {loading ? "Searching..." : "Submit advanced search"}
         </button>
       </div>
     </div>
