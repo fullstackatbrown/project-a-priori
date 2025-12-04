@@ -1,12 +1,19 @@
-import { AdvancedSearchParams } from '@/lib/cosmic-papers';
+import { AdvancedSearchParams, SearchField, SearchItem } from '@/lib/cosmic-papers';
+import { useState } from 'react';
 
-interface PaperSearchPanelProps {
+export interface PaperSearchPanelProps {
   searchQuery: AdvancedSearchParams;
   setSearchQuery: (query: AdvancedSearchParams) => void;
+  onSubmit: () => void;
 }
 
+const defaultSearchItem: SearchItem = {
+  field: "anywhere",
+  searchTerm: ""
+};
+
 export default function PaperSearchPanel(
-  { searchQuery, setSearchQuery }: PaperSearchPanelProps
+  { searchQuery, setSearchQuery, onSubmit }: PaperSearchPanelProps
 ) {
   return (
     <div className="px-4 py-10 border border-gray-300 rounded-lg mt-4 bg-gray-50">

@@ -9,11 +9,11 @@ import { AdvancedSearchParams } from "@/lib/cosmic-papers";
 export default function Papers() {
   const [searchInput, setSearchInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
-  const [advancedSearchQuery, setAdvancedSearchQuery] = useState<AdvancedSearchParams>({});
-  const prevAdvancedSearchQuery = useRef<AdvancedSearchParams>({});
+  const [advancedSearchQuery, setAdvancedSearchQuery] = useState<AdvancedSearchParams>({ searchItems: [] });
+  const prevAdvancedSearchQuery = useRef<AdvancedSearchParams>({ searchItems: [] });
   const [papers, setPapers] = useState<Paper[]>([]);
   const [loading, setLoading] = useState(true);
-  const [displayAdvancedSearch, setDisplayAdvancedSearch] = useState(false);
+  const [useAdvancedSearch, setUseAdvancedSearch] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -22,7 +22,7 @@ export default function Papers() {
 
   // Fetch papers from API with pagination
   const fetchPapers = useCallback(
-    async (page: number = 1, search: string = "", advancedSearch: AdvancedSearchParams = {}) => {
+    async (page: number = 1, search: string = "", advancedSearch: AdvancedSearchParams = { searchItems: [] }) => {
       try {
         setLoading(true);
         const params = new URLSearchParams({
@@ -35,16 +35,20 @@ export default function Papers() {
         }
 
         // check if advanced search has any fields set
-        const isAdvancedSearch = Object.values(advancedSearch).some(
-          (value) => value !== undefined && value !== ""
-        );
-        if (isAdvancedSearch) {
-          for (const [key, value] of Object.entries(advancedSearch)) {
-            if (value && value !== "") {
-              params.append(key, value);
-            }
-          }
+        if (useAdvancedSearch) {
           params.append("advanced", "1");
+          if (advancedSearch.from) {
+            params.append("from", advancedSearch.from);
+          }
+          if (advancedSearch.to) {
+            params.append("to", advancedSearch.to);
+          }
+          if (advancedSearch.tags) {
+            params.append("tags", advancedSearch.tags);
+          }
+          advancedSearch.searchItems.forEach((item) => {
+            params.append("items[]", JSON.stringify(item));
+          });
         }
 
         const response = await fetch(`/api/papers?${params.toString()}`);
@@ -175,7 +179,7 @@ export default function Papers() {
                 {loading ? "Searching..." : "Search"}
               </button>
               <button
-                onClick={() => setDisplayAdvancedSearch(!displayAdvancedSearch)}
+                onClick={() => setUseAdvancedSearch(!useAdvancedSearch)}
                 className="px-6 py-3 bg-gray-200 border border-black text-gray-800 rounded-lg hover:bg-gray-300 font-medium"
               >
                 Advanced Search
@@ -184,8 +188,12 @@ export default function Papers() {
           </div>
 
           <div>
-            {displayAdvancedSearch && (
-              <PaperSearchPanel searchQuery={advancedSearchQuery} setSearchQuery={setAdvancedSearchQuery} />
+            {useAdvancedSearch && (
+              <PaperSearchPanel
+                searchQuery={advancedSearchQuery}
+                setSearchQuery={setAdvancedSearchQuery}
+                onSubmit={handleSearch}
+              />
             )}
           </div>
         </header>
