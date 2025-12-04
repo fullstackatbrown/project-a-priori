@@ -13,6 +13,9 @@ const defaultSearchItem: SearchItem = {
   searchTerm: ""
 };
 
+const normalizeSearchTerm = (str: string) => str.trim().replace(/\s+/g, " ");
+const normalizeTags = (str: string) => str.trim().replace(/\s+/g, " ").replace(/\s*,\s*/g, ", ");
+
 const STYLES_PTS = {
   border: "border border-[#9F9393] focus:ring-1 focus:ring-[#9F9393] outline-none",
   inputText:  "w-full px-4 py-3 text-black placeholder-[#9F9393] placeholder:italic",
@@ -87,6 +90,7 @@ export default function PaperSearchPanel(
               className={STYLES.input}
               value={item.searchTerm}
               onChange={(e) => updateSearchItem(i, "searchTerm", e.target.value)}
+              onBlur={(e) => updateSearchItem(i, "searchTerm", normalizeSearchTerm(e.target.value))}
             />
             <select
               className={STYLES.select}
@@ -120,6 +124,7 @@ export default function PaperSearchPanel(
             className={STYLES.input}
             value={newItemTerm}
             onChange={(e) => setNewItemTerm(e.target.value)}
+            onBlur={(e) => (e.currentTarget.value = normalizeSearchTerm(e.currentTarget.value))}
           />
           <select
             className={STYLES.select}
@@ -180,6 +185,7 @@ export default function PaperSearchPanel(
           className={STYLES.input}
           value={searchQuery.tags || ""}
           onChange={(e) => setSearchQuery({ ...searchQuery, tags: e.target.value })}
+          onBlur={(e) => {e.currentTarget.value = normalizeTags(e.currentTarget.value)}}
         />
       </div>
 
