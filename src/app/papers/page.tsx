@@ -103,6 +103,11 @@ export default function Papers() {
     fetchPapers(1, "", { searchItems: [] });
   };
 
+  const clearAll = () => {
+    setAdvancedSearchQuery({ searchItems: [] });
+    clear();
+  };
+
   return (
     <div className="font-serif min-h-screen p-8 pb-20 sm:p-20">
       <div className="max-w-6xl mx-auto">
@@ -181,7 +186,7 @@ export default function Papers() {
                     : "bg-gray-200 hover:bg-gray-300 text-gray-800"
                 }`}
               >
-                Advanced Search
+                {useAdvancedSearch ? "Close Advanced Search" : "Advanced Search"}
               </button>
             </div>
           </div>
@@ -244,7 +249,7 @@ export default function Papers() {
           </>
         )}
 
-        {papers.length === 0 && searchQuery && !loading && (
+        {papers.length === 0 && !loading && (
           <div className="text-center py-12">
             <div className="text-gray-400 mb-4">
               <svg
@@ -279,7 +284,7 @@ export default function Papers() {
             </p>
             <button
               onClick={() => {
-                clear();
+                clearAll();
               }}
               className="text-blue-600 hover:text-blue-800 font-medium"
             >
