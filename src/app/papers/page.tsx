@@ -11,6 +11,7 @@ export default function Papers() {
   const [searchQuery, setSearchQuery] = useState("");
   const [advancedSearchQuery, setAdvancedSearchQuery] = useState<AdvancedSearchParams>({ searchItems: [] });
   const [papers, setPapers] = useState<Paper[]>([]);
+  const [searchLoading, setSearchLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [useAdvancedSearch, setUseAdvancedSearch] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,11 +30,7 @@ export default function Papers() {
           limit: pageSize.toString(),
         });
 
-        if (search) {
-          params.append("search", search);
-        }
-
-        if (useAdvancedSearch) {
+        if (!search) {
           params.append("advanced", "1");
           if (advancedSearch.from) {
             params.append("from", advancedSearch.from);
@@ -47,6 +44,8 @@ export default function Papers() {
           advancedSearch.searchItems.forEach((item) => {
             params.append("items[]", JSON.stringify(item));
           });
+        } else {
+          params.append("search", search);
         }
 
         const response = await fetch(`/api/papers?${params.toString()}`);
@@ -66,6 +65,7 @@ export default function Papers() {
         setTotalPages(1);
       } finally {
         setLoading(false);
+        setSearchLoading(false);
       }
     },
     [pageSize]
@@ -74,14 +74,19 @@ export default function Papers() {
   // Initial fetch and when page changes
   useEffect(() => {
     fetchPapers(currentPage, searchQuery, advancedSearchQuery);
-  }, [currentPage, searchQuery, fetchPapers]);
+  }, [currentPage, fetchPapers]);
 
   // Search papers function - only called on Enter key press or button click
   const handleSearch = () => {
     const query = searchInput.trim();
     setSearchQuery(query);
     setCurrentPage(1);
-    fetchPapers(1, query, advancedSearchQuery);
+    setSearchLoading(true);
+    if (!useAdvancedSearch) {
+      fetchPapers(1, query, { searchItems: [] });
+    } else {
+      fetchPapers(1, "", advancedSearchQuery);
+    }
   };
 
   // Handle Enter key press in search input
@@ -95,6 +100,7 @@ export default function Papers() {
     setSearchInput("");
     setSearchQuery("");
     setCurrentPage(1);
+    fetchPapers(1, "", { searchItems: [] });
   };
 
   return (
@@ -133,14 +139,16 @@ export default function Papers() {
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   onKeyPress={handleSearchKeyPress}
-                  className="w-full pl-10 pr-4 py-3 bg-primary-light border border-black rounded-lg focus:ring-primary-bright focus:border-transparent text-lg"
+                  disabled={useAdvancedSearch || searchLoading}
+                  className="w-full pl-10 pr-4 py-3 bg-primary-light border border-black rounded-lg focus:ring-primary-bright focus:border-transparent text-lg disabled:cursor-not-allowed disabled:opacity-50 transition-opacity duration-200"
                 />
                 {searchInput && (
                   <button
                     onClick={() => {
                       clear();
                     }}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                    disabled={useAdvancedSearch}
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 enabled:hover:text-gray-600 disabled:cursor-not-allowed"
                   >
                     <svg
                       className="h-5 w-5"
@@ -160,14 +168,18 @@ export default function Papers() {
               </div>
               <button
                 onClick={handleSearch}
-                disabled={loading}
-                className="px-6 py-3 bg-primary-bright border border-black text-white rounded-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-opacity"
+                disabled={useAdvancedSearch || searchLoading}
+                className="px-6 py-3 bg-primary-bright border border-black text-white rounded-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-opacity duration-200"
               >
-                {loading ? "Searching..." : "Search"}
+                {(!useAdvancedSearch && searchLoading) ? "Searching..." : "Search"}
               </button>
               <button
                 onClick={() => setUseAdvancedSearch(!useAdvancedSearch)}
-                className="px-6 py-3 bg-gray-200 border border-black text-gray-800 rounded-lg hover:bg-gray-300 font-medium"
+                className={`px-6 py-3 border border-black rounded-lg font-medium ${
+                  useAdvancedSearch
+                    ? "bg-gray-300 hover:bg-gray-200 text-gray-800"
+                    : "bg-gray-200 hover:bg-gray-300 text-gray-800"
+                }`}
               >
                 Advanced Search
               </button>
@@ -180,6 +192,7 @@ export default function Papers() {
                 searchQuery={advancedSearchQuery}
                 setSearchQuery={setAdvancedSearchQuery}
                 onSubmit={handleSearch}
+                loading={useAdvancedSearch && searchLoading}
               />
             )}
           </div>
