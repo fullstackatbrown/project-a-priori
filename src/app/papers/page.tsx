@@ -10,7 +10,6 @@ export default function Papers() {
   const [searchInput, setSearchInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [advancedSearchQuery, setAdvancedSearchQuery] = useState<AdvancedSearchParams>({ searchItems: [] });
-  const prevAdvancedSearchQuery = useRef<AdvancedSearchParams>({ searchItems: [] });
   const [papers, setPapers] = useState<Paper[]>([]);
   const [loading, setLoading] = useState(true);
   const [useAdvancedSearch, setUseAdvancedSearch] = useState(false);
@@ -34,7 +33,6 @@ export default function Papers() {
           params.append("search", search);
         }
 
-        // check if advanced search has any fields set
         if (useAdvancedSearch) {
           params.append("advanced", "1");
           if (advancedSearch.from) {
@@ -83,18 +81,7 @@ export default function Papers() {
     const query = searchInput.trim();
     setSearchQuery(query);
     setCurrentPage(1);
-
-    // compare advanced search query with previous to avoid unnecessary fetch
-    // '' is treated as undefined for comparison
-    const advancedSearchQueryChanged = Object.keys(advancedSearchQuery).some((key) => {
-      const prevValue = prevAdvancedSearchQuery.current[key as keyof AdvancedSearchParams] || "";
-      const currValue = advancedSearchQuery[key as keyof AdvancedSearchParams] || "";
-      return prevValue !== currValue;
-    });
-    if (advancedSearchQueryChanged) {
-      prevAdvancedSearchQuery.current = advancedSearchQuery;
-      fetchPapers(1, query, advancedSearchQuery);
-    }
+    fetchPapers(1, query, advancedSearchQuery);
   };
 
   // Handle Enter key press in search input
