@@ -122,16 +122,47 @@ export async function getPapersByTag(
   }
 }
 
+/**
+ * Available fields for searching papers in advanced search
+ */
+export type SearchField = "anywhere" | "title" | "author" | "abstract" | "content";
+
+/**
+ * Labels for search fields used in advanced search queries
+ */
+const SearchFieldLabels: { [key in Exclude<SearchField, "anywhere">]: string } = {
+  title: "title",
+  author: "metadata.author",
+  abstract: "metadata.abstract",
+  content: "metadata.content",
+};
+
+/**
+ * A single search item in advanced search
+ */
+export interface SearchItem {
+  field: SearchField;
+  searchTerm: string;
+}
+
+/**
+ * Advanced search parameters
+ */
 export interface AdvancedSearchParams {
   from?: string;
   to?: string;
   tags?: string;
-  author?: string;
-  title?: string;
-  abstract?: string;
-  content?: string;
+  searchItems: SearchItem[];
 }
 
+/**
+ * Search papers using advanced search parameters
+ * 
+ * @param params Advanced search parameters
+ * @param limit Number of results to return
+ * @param skip Number of results to skip (for pagination)
+ * @returns Promise resolving to CosmicResponse containing search results
+ */
 export async function searchPapersAdvanced(
   params: AdvancedSearchParams,
   limit: number = 10,
@@ -154,28 +185,31 @@ export async function searchPapersAdvanced(
     }
   }
 
-  /* text fields */
-  for (const textField of ["title", "abstract", "content"] as const) {
-    if (params[textField]) {
-      // title is not a metadata field
-      const key = textField === "title" ? textField : `metadata.${textField}`;
-      const condition = buildTextSearchCondition(key, params[textField]);
-      query.$and.push(condition);
-    }
-  }
-  if (params.author && params.author.trim() !== "") {
-    const authorArray = params.author.split(",").map(author => author.trim());
-    for (const name of authorArray) {
-      if (name === "") continue;
-      query.$and.push(buildTextSearchCondition("metadata.author", name));
-    }
-  }
-
   /* tags */
   if (params.tags && params.tags.trim() !== "") {
     // assuming metadata.tags is an json top level array
     const tagsArray = params.tags.split(",").map(tag => tag.trim());
     query.$and.push({ "metadata.tags": { $all: tagsArray } });
+  }
+
+  /* search items */
+  if (params.searchItems && params.searchItems.length > 0) {
+    for (const item of params.searchItems) {
+      const { field, searchTerm } = item;
+      if (searchTerm.trim() === "") continue;
+
+      if (field === "anywhere") {
+        const orConditions = [];
+        for (const key of Object.values(SearchFieldLabels)) {
+          orConditions.push({ [key]: { $regex: searchTerm, $options: "i" } });
+        }
+        query.$and.push({ $or: orConditions });
+      } else {
+        query.$and.push({
+          [SearchFieldLabels[field]]: { $regex: searchTerm, $options: "i" }
+        });
+      }
+    }
   }
 
   try {
@@ -198,6 +232,12 @@ export async function searchPapersAdvanced(
   }
 }
 
+/**
+ * Build date search condition for Cosmic CMS
+ * @param date date string
+ * @param isStart whether the date is the start of the range
+ * @returns ISO string of the date
+ */
 const buildDateSearchCondition = (date: string, isStart: boolean) => {
   const parsedDate = new Date(date);
   if (isStart) {
@@ -208,6 +248,12 @@ const buildDateSearchCondition = (date: string, isStart: boolean) => {
   return parsedDate.toISOString();
 };
 
+/**
+ * Build text search condition for Cosmic CMS by splitting the query text into words
+ * @param key field key
+ * @param queryText text to search
+ * @returns search condition object
+ */
 const buildTextSearchCondition = (key: string, queryText: string) => {
   const words = queryText.trim().split(" ");
   const conditions: any[] = [];
