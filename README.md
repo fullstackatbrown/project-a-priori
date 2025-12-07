@@ -44,3 +44,7 @@ Check out our [Staff Page Documentation](https://docs.google.com/document/d/1Lxm
 ## Manage Submission Page using Cosmic
 
 Check out our [Submission Page Documentation](https://docs.google.com/document/d/1nUwX1sI1IjtNEaG9BS8svA71c8Sb6JYxnmNqHFIh5Hk/edit?usp=sharing)
+
+## Manage Volumes Page using Cosmic
+
+Checkout out our [Volumes Page Documentation](https://docs.google.com/document/d/180fSzYnfp-WGDoDW-MBBZV3Uins6gOcxsjdsx-u_-cI/edit?usp=sharing)
