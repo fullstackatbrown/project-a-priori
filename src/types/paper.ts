@@ -13,6 +13,8 @@ export interface PaperImage {
 export interface Paper {
   id: string;
   title: string;
+  authorConcentration?: string;
+  authorClassYear?: number;
   author: string;
   abstract?: string;
   content: string;

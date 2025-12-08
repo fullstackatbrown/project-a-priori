@@ -7,6 +7,8 @@ export interface CosmicPaper {
   type: string;
   metadata: {
     author: string;
+    author_concentration?: string;
+    author_class_year?: number;
     abstract?: string;
     content: string;
     published_date: string;
@@ -271,6 +273,8 @@ export function transformCosmicPaper(cosmicPaper: CosmicPaper) {
   return {
     id: cosmicPaper.id,
     title: cosmicPaper.title,
+    authorConcentration: cosmicPaper.metadata.author_concentration,
+    authorClassYear: cosmicPaper.metadata.author_class_year,
     author: cosmicPaper.metadata.author,
     abstract: cosmicPaper.metadata.abstract,
     content: cosmicPaper.metadata.content,
