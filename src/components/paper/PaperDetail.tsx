@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ReactMarkdown from "react-markdown";
@@ -13,6 +13,7 @@ export default function PaperDetail({
     null
   );
   const [copiedToClipboard, setCopiedToClipboard] = useState(false);
+  const [referencesOpen, setReferencesOpen] = useState(false);
   const pathname = usePathname();
 
   // Calculate reading time based on word count
@@ -26,8 +27,26 @@ export default function PaperDetail({
 
   // Function to handle print
   const handlePrint = () => {
-    window.print();
+    // Open references before printing so they're included in the PDF
+    setReferencesOpen(true);
+    // Small delay to ensure state updates before print dialog opens
+    setTimeout(() => {
+      window.print();
+    }, 100);
   };
+
+  // Listen for print events to automatically expand references
+  useEffect(() => {
+    const handleBeforePrint = () => {
+      setReferencesOpen(true);
+    };
+
+    window.addEventListener('beforeprint', handleBeforePrint);
+
+    return () => {
+      window.removeEventListener('beforeprint', handleBeforePrint);
+    };
+  }, []);
 
   // Get the current page URL
   const getCurrentUrl = () => {
@@ -78,18 +97,26 @@ export default function PaperDetail({
 
   // Function to scroll to footnotes section and highlight specific footnote
   const scrollToFootnotes = (footnoteNumber: number) => {
-    const footnotesSection = document.getElementById("footnotes-section");
-    if (footnotesSection) {
-      footnotesSection.scrollIntoView({ behavior: "smooth" });
-
-      // Highlight the specific footnote
-      setHighlightedFootnote(footnoteNumber);
-
-      // Remove highlight after 5 seconds
-      setTimeout(() => {
-        setHighlightedFootnote(null);
-      }, 1500);
+    // Open the references dropdown if it's closed
+    if (!referencesOpen) {
+      setReferencesOpen(true);
     }
+
+    // Wait a bit for the dropdown to open, then scroll
+    setTimeout(() => {
+      const footnotesSection = document.getElementById("footnotes-section");
+      if (footnotesSection) {
+        footnotesSection.scrollIntoView({ behavior: "smooth" });
+
+        // Highlight the specific footnote
+        setHighlightedFootnote(footnoteNumber);
+
+        // Remove highlight after 1.5 seconds
+        setTimeout(() => {
+          setHighlightedFootnote(null);
+        }, 1500);
+      }
+    }, 100);
   };
 
   // Function to process footnote references in text
@@ -317,7 +344,8 @@ export default function PaperDetail({
               <button
                 onClick={handlePrint}
                 className="w-6 h-6 flex items-center justify-center hover:opacity-70 transition-opacity cursor-pointer no-print"
-                aria-label="Print"
+                aria-label="Print as PDF"
+                title="Print as PDF"
               >
                 <svg
                   className="w-5 h-5"
@@ -447,11 +475,38 @@ export default function PaperDetail({
               id="footnotes-section"
               className="border-t border-gray-200 pt-6 sm:pt-8 mb-12"
             >
-              <h3 className="text-lg sm:text-xl font-semibold text-gray-800 mb-4 sm:mb-6 font-serif">
-                References
-              </h3>
+              <button
+                onClick={() => setReferencesOpen(!referencesOpen)}
+                className="flex items-center justify-between w-full text-left mb-4 sm:mb-6 hover:opacity-70 transition-opacity"
+                aria-expanded={referencesOpen}
+                aria-controls="references-content"
+              >
+                <h3 className="text-lg sm:text-xl font-semibold text-gray-800 font-serif">
+                  References
+                </h3>
+                <svg
+                  className={`w-5 h-5 text-gray-600 transition-transform duration-200 ${
+                    referencesOpen ? "rotate-180" : ""
+                  }`}
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
+              </button>
 
-              <div>{renderHighlightedFootnotes(paper.footnotes)}</div>
+              <div 
+                id="references-content" 
+                className={`transition-all duration-200 ${referencesOpen ? 'block' : 'hidden'} print:block`}
+              >
+                {renderHighlightedFootnotes(paper.footnotes)}
+              </div>
             </section>
           )}
 

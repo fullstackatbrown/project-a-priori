@@ -43,6 +43,11 @@ body {
     background: white !important;
   }
   
+  /* Always show references when printing */
+  #references-content {
+    display: block !important;
+  }
+  
   @page {
     margin: 1in;
   }
