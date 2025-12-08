@@ -90,7 +90,7 @@ export default function PaperSearchPanel(
           <div />
         </div>
 
-        {/* Dynamic search items (GRID) */}
+        {/* Dynamic search items */}
         {searchQuery.searchItems.map((item, i) => (
           <div key={i} className="grid grid-cols-[1fr_7rem_2.5rem] gap-4 mb-3 items-center">
             <input
@@ -125,7 +125,7 @@ export default function PaperSearchPanel(
           </div>
         ))}
 
-        {/* Always visible new item row (GRID) */}
+        {/* Always visible new item row */}
         <div className="grid grid-cols-[1fr_7rem_2.5rem] gap-4 mb-3 items-center">
           <input
             type="text"
