@@ -38,6 +38,14 @@ export default function PaperSearchPanel(
   const [newItemField, setNewItemField] = useState<SearchField>(defaultSearchItem.field);
   const [newItemTerm, setNewItemTerm] = useState(defaultSearchItem.searchTerm);
 
+  const onSearchClicked = () => {
+    if (newItemTerm.trim() !== "") {
+      addSearchItem();
+    }
+    onSubmit();
+  };
+
+
   const addSearchItem = () => {
     const item: SearchItem = {
       field: newItemField,
@@ -193,7 +201,7 @@ export default function PaperSearchPanel(
       {/* Submit */}
       <div className="flex justify-end">
         <button
-          onClick={onSubmit}
+          onClick={onSearchClicked}
           disabled={loading}
           className="bg-[var(--primary-bright)] px-5 py-3 text-white focus:outline-none focus:ring-3 focus:ring-[#9F9393]"
         >
