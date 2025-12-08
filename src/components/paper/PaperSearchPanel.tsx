@@ -17,7 +17,7 @@ const defaultSearchItem: SearchItem = {
 const normalizeSearchTerm = (str: string) => str.trim().replace(/\s+/g, " ");
 const normalizeTags = (str: string) => str.trim().replace(/\s+/g, " ").replace(/\s*,\s*/g, ", ");
 
-const STYLES_PTS = {
+const STYLE_PARTS = {
   border: "border border-[#9F9393] focus:ring-1 focus:ring-[#9F9393] outline-none",
   inputText:  "w-full px-4 py-3 text-black placeholder-[#9F9393] placeholder:italic",
   selectText: "w-full px-4 py-3 text-black appearance-none",
@@ -26,10 +26,10 @@ const STYLES_PTS = {
 };
 
 const STYLES = {
-  input:    `${STYLES_PTS.border} ${STYLES_PTS.inputText}`,
-  select:   `${STYLES_PTS.border} ${STYLES_PTS.selectText}`,
-  date:     `${STYLES_PTS.border} ${STYLES_PTS.dateText}`,
-  heading:  `${STYLES_PTS.heading}`,
+  input:    `${STYLE_PARTS.border} ${STYLE_PARTS.inputText}`,
+  select:   `${STYLE_PARTS.border} ${STYLE_PARTS.selectText}`,
+  date:     `${STYLE_PARTS.border} ${STYLE_PARTS.dateText}`,
+  heading:  `${STYLE_PARTS.heading}`,
 };
 
 export default function PaperSearchPanel(
