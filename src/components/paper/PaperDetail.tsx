@@ -526,8 +526,9 @@ export default function PaperDetail({
               </div>
 
               {/* Tags in individual rounded light gray boxes inside pink box */}
-              <div className="bg-[#F6D0C9] px-4 py-3">
-                {paper.tags && paper.tags.length > 0 && (
+              {paper.tags && paper.tags.length > 0 && (
+                <div className="bg-[#F6D0C9] px-4 py-3">
+                  <p className="font-bold text-gray-900 font-serif text-lg mb-2">Tags</p>
                   <div className="flex flex-wrap gap-2">
                     {paper.tags.map((tag) => (
                       <div
@@ -540,8 +541,8 @@ export default function PaperDetail({
                       </div>
                     ))}
                   </div>
-                )}
-              </div>
+                </div>
+              )}
             </div>
 
             {/* Publication Date */}
