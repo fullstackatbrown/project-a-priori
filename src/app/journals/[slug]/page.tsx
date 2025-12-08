@@ -3,6 +3,8 @@
 import { Volume, JournalArticle } from "../../../components/journals/JournalsGrid";
 import cosmic from "@/cosmic/client"; 
 import Link from "next/link";
+import { useRouter } from "next/router";
+import { useState } from "react";
 import { useParams } from "next/navigation"
 
 interface journalPageProps {
@@ -12,7 +14,7 @@ interface journalPageProps {
 
 export default async function JournalPage() {
     const { slug } = useParams<{slug: string}>(); 
-    const volume = await cosmic.objects.findOne({slug: slug}); 
+    const { object: volume } = await cosmic.objects.findOne({slug: slug}); 
 
     const { objects: unsortedArticles } = await cosmic.objects.find({
         type: "journal-articles", 
@@ -35,6 +37,13 @@ export default async function JournalPage() {
         }
     }
 
+    const copylink = () => {
+        alert("This is called!")
+        navigator.clipboard.writeText(
+            "http://localhost:3000/journals/" + volume.slug
+        ); 
+    }
+
     return (
         <div className="flex min-w-screen justify-center">
             <div className="px-20 py-10 w-[80%]">
@@ -55,10 +64,9 @@ export default async function JournalPage() {
                             { /* to fix: unsure of what link to put here*/}
                             <div className="flex items-center">
                                 <Link href="/journals">
-                                    <p className="text-secondary pr-1 pt-1 font-sans text-sm">https://www.brownapriori.org/journals/${volume.slug}</p>
+                                    <p className="text-secondary pr-1 pt-1 font-sans text-sm">https://www.brownapriori.org/journals/{volume.slug}</p>
                                 </Link>
-                                { /* to add: functionality */}
-                                <button>
+                                <button className="cursor-pointer" onClick={() => copylink()}>
                                     <svg height="18px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <g id="SVGRepo_bgCarrier" stroke-width="0"/>
                                         <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"/>
@@ -69,39 +77,8 @@ export default async function JournalPage() {
                         </div>  
 
                         <div className="flex items-center">
-                            <button>
-                                <div className="flex pr-2">
-                                    <svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" width="18px" viewBox="0 0 100 100">
-                                    <g id="SVGRepo_bgCarrier" stroke-width="0"/>
-                                    <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"/>
-                                    <g id="SVGRepo_iconCarrier"> <g> <path d="M33.934,54.458l30.822,27.938c0.383,0.348,0.864,0.519,1.344,0.519c0.545,0,1.087-0.222,1.482-0.657 c0.741-0.818,0.68-2.083-0.139-2.824L37.801,52.564L64.67,22.921c0.742-0.818,0.68-2.083-0.139-2.824 c-0.817-0.742-2.082-0.679-2.824,0.139L33.768,51.059c-0.439,0.485-0.59,1.126-0.475,1.723 C33.234,53.39,33.446,54.017,33.934,54.458z"/> </g> </g>
-                                </svg>
-                                <Link href="/journals">
-                                    <p className="text-sm font-sans">Previous Volume</p>
-                                </Link>
-                                </div>
-                            </button>
-                            <p className="pr-2"> | </p>
-                            <button className="pr-3">
-                                <div className="flex">
-                                    <Link href="/journals">
-                                        <p className="text-sm font-sans">Next Volume</p>
-                                    </Link>
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="18px" viewBox="0 0 100 100">
-                                        <g transform="translate(100,0) scale(-1,1)">
-                                            <path d="M33.934,54.458l30.822,27.938c0.383,0.348,0.864,0.519,1.344,0.519
-                                            c0.545,0,1.087-0.222,1.482-0.657c0.741-0.818,0.68-2.083-0.139-2.824
-                                            L37.801,52.564L64.67,22.921c0.742-0.818,0.68-2.083-0.139-2.824
-                                            c-0.817-0.742-2.082-0.679-2.824,0.139L33.768,51.059
-                                            c-0.439,0.485-0.59,1.126-0.475,1.723
-                                            C33.234,53.39,33.446,54.017,33.934,54.458z"></path>
-                                        </g>
-                                    </svg>
-                                </div>
-                            </button>
-
                             {volume.metadata.pdf && (
-                                <button onClick={() => handleDownload()}>
+                                <button className="cursor-pointer" onClick={() => handleDownload()}>
                                     <div className="flex py-1 px-3 bg-primary-bright">
                                         <svg fill="white" width="18px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                             <path d="M12.5535 16.5061C12.4114 16.6615 12.2106 16.75 12 16.75C11.7894 16.75 11.5886 16.6615 11.4465 16.5061L7.44648 12.1311C7.16698 11.8254 7.18822 11.351 7.49392 11.0715C7.79963 10.792 8.27402 10.8132 8.55352 11.1189L11.25 14.0682V3C11.25 2.58579 11.5858 2.25 12 2.25C12.4142 2.25 12.75 2.58579 12.75 3V14.0682L15.4465 11.1189C15.726 10.8132 16.2004 10.792 16.5061 11.0715C16.8118 11.351 16.833 11.8254 16.5535 12.1311L12.5535 16.5061Z"/>
