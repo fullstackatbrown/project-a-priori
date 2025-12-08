@@ -346,7 +346,9 @@ export default function PaperPage() {
         }
 
         const data = await response.json();
+        console.log("data", data);
         setPaper(data.paper);
+        console.log("paper", data.paper);
       } catch (err) {
         console.error("Error fetching paper:", err);
         setError("Failed to load paper");
