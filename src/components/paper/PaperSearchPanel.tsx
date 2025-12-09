@@ -17,13 +17,23 @@ const defaultSearchItem: SearchItem = {
 const normalizeSearchTerm = (str: string) => str.trim().replace(/\s+/g, " ");
 const normalizeTags = (str: string) => str.trim().replace(/\s+/g, " ").replace(/\s*,\s*/g, ", ");
 
+const isWebKit = () => {
+  if (typeof window === 'undefined') return false;
+  return /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+};
+
 const STYLE_PARTS = {
   border: "border border-[#9F9393] focus:ring-1 focus:ring-[#9F9393] outline-none",
   inputText:  "w-full px-4 py-3 text-black placeholder-[#9F9393] placeholder:italic",
   selectText: "w-full px-4 py-3 text-black appearance-none",
-  dateText:   "w-44 px-4 py-3 uppercase text-black placeholder-[#9F9393]",
+  dateText:   "w-44 px-4 py-3 uppercase",
   heading: "uppercase text-left",
 };
+
+// Placeholder date input text color is calculated and cannot be directly styled in Safari.
+// https://github.com/tailwindlabs/tailwindcss-forms/issues/38#issuecomment-1897810020
+// another possible solution would be: https://stackoverflow.com/questions/73896040/date-input-placeholder-has-strange-text-color-in-safari
+const getDatePlaceholderColor = () => isWebKit() ? 'text-[#d0d0d0]' : 'text-[#9F9393]';
 
 const STYLES = {
   input:    `${STYLE_PARTS.border} ${STYLE_PARTS.inputText}`,
@@ -44,7 +54,6 @@ export default function PaperSearchPanel(
     }
     onSubmit();
   };
-
 
   const addSearchItem = () => {
     const item: SearchItem = {
@@ -167,7 +176,10 @@ export default function PaperSearchPanel(
         <div className="flex flex-wrap items-center gap-3">
           <input
             type="date"
-            className={STYLES.date}
+            className={`
+              ${STYLES.date}
+              ${searchQuery?.from && !isNaN(new Date(searchQuery.from).getTime()) ? 'text-black' : getDatePlaceholderColor()}
+            `}
             max={searchQuery.to || ''}
             value={searchQuery.from || ''}
             onChange={(e) => setSearchQuery({ ...searchQuery, from: e.target.value })}
@@ -175,7 +187,10 @@ export default function PaperSearchPanel(
           <span className="text-black">to</span>
           <input
             type="date"
-            className={STYLES.date}
+            className={`
+              ${STYLES.date}
+              ${searchQuery?.to && !isNaN(new Date(searchQuery.to).getTime()) ? 'text-black' : getDatePlaceholderColor()}
+            `}
             min={searchQuery.from || ''}
             value={searchQuery.to || ''}
             onChange={(e) => setSearchQuery({ ...searchQuery, to: e.target.value })}
