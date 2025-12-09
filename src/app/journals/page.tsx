@@ -1,7 +1,6 @@
 // src/app/journals/page.tsx
 import cosmic from "@/cosmic/client";
 import JournalsHomePage from "@/components/journals/JournalsGrid";
-import JournalPage from "@/components/journals/JournalPage";
 
 export default async function Journals() {
   const { objects: volumes } = await cosmic.objects.find({
@@ -11,20 +10,9 @@ export default async function Journals() {
     sort: "-metadata.date",
   });
 
-  console.log(volumes[0].metadata);
-  
   return (
     <main className="font-serif min-h-screen p-8">
       <JournalsHomePage volumes={volumes} />
     </main>
   );
-  
-
- /*
-    return(
-    <main>
-      <JournalPage {...volumes[0]}/>
-    </main>
-  ) 
-  */
 }

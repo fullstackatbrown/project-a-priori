@@ -20,6 +20,7 @@ export interface JournalArticle {
     starting_page: number;
     ending_page: number;
     author: string;
+    journal: Volume; 
   };
 }
 
@@ -43,10 +44,11 @@ export default function JournalsHomePage({ volumes }: Props) {
         Volumes
       </h1>
 
+      <h2 className="text-4xl font-serif mb-12">Latest Volume</h2>
+
       {/* Latest Volume */}
       {latest && <VolumeRow volume={latest} isLatest />}
 
-      <hr className="my-10 border-t border-[var(--divider)]" />
 
       {/* Past Volumes */}
       {past.length > 0 && (
@@ -71,12 +73,12 @@ function VolumeRow({ volume, isLatest = false }: { volume: Volume; isLatest?: bo
 
   return (
     <a
-      href={pdfUrl}
+      href={`/journals/${volume.slug}`}
       target="_blank"
       rel="noopener noreferrer"
       className="group block"
     >
-      <div className="flex items-center gap-8 py-8 border-b border-[var(--divider)] last:border-b-0 hover:bg-[var(--primary-light)]/30 transition">
+      <div className="flex items-center gap-8 px-4 py-8 border-b hover:bg-[var(--primary-light)]/30 transition">
         {/* Cover */}
         <div className="flex-shrink-0">
           {isLatest && coverUrl && (
@@ -92,15 +94,10 @@ function VolumeRow({ volume, isLatest = false }: { volume: Volume; isLatest?: bo
 
         {/* Text */}
         <div className="flex-1">
-          {isLatest && (
-            <p className="text-2xl font-medium mb-3 text-[var(--secondary)]">
-              Latest Volume
-            </p>
-          )}
 
-          <h3 className="text-3xl font-serif group-hover:text-[var(--primary-bright)] transition">
+          <h2 className="text-3xl font-serif font-bold group-hover:text-[var(--primary-bright)] transition">
             Volume {volume.metadata.volume}
-          </h3>
+          </h2>
           <p className="text-lg text-[var(--secondary)] mt-1">
             The {volume.metadata.volume}th Editorial Board
           </p>
