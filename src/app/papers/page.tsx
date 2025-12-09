@@ -109,15 +109,16 @@ export default function Papers() {
   };
 
   return (
-    <div className="font-serif min-h-screen p-8 pb-20 sm:p-20">
+    <div className="font-serif min-h-screen p-8 pb-20 sm:p-10">
       <div className="max-w-6xl mx-auto">
         <header className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">Our Papers</h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
-            A collection of scholarly articles exploring the philosophical
-            foundations of a priori knowledge, mathematical intuition, and the
-            nature of synthetic a priori judgments.
+          <h1 className="font-serif text-6xl text-secondary mb-4">Our Papers</h1>
+          <p className="font-serif text-xl text-foreground max-w-3xl mx-auto mb-8">
+            A collection of scholarly articles from students.
           </p>
+          {/* exploring the philosophical
+            foundations of a priori knowledge, mathematical intuition, and the
+            nature of synthetic a priori judgments. */}
 
           {/* Search Bar */}
           <div className="max-w-2xl mx-auto">
@@ -145,7 +146,7 @@ export default function Papers() {
                   onChange={(e) => setSearchInput(e.target.value)}
                   onKeyPress={handleSearchKeyPress}
                   disabled={useAdvancedSearch || searchLoading}
-                  className="w-full pl-10 pr-4 py-3 bg-primary-light border border-black rounded-lg focus:ring-primary-bright focus:border-transparent text-lg disabled:cursor-not-allowed disabled:opacity-50 transition-opacity duration-200"
+                  className="transition duration-100 w-full pl-10 pr-4 py-2 bg-background border rounded-sm border-black focus:ring-primary-bright focus:border-transparent text-lg disabled:cursor-not-allowed disabled:opacity-50 transition-opacity duration-200"
                 />
                 {searchInput && (
                   <button
@@ -174,16 +175,16 @@ export default function Papers() {
               <button
                 onClick={handleSearch}
                 disabled={useAdvancedSearch || searchLoading}
-                className="px-6 py-3 bg-primary-bright border border-black text-white rounded-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-opacity duration-200"
+                className="px-6 py-2 bg-primary-bright rounded-sm border-black text-white hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-opacity duration-200"
               >
                 {(!useAdvancedSearch && searchLoading) ? "Searching..." : "Search"}
               </button>
               <button
                 onClick={() => setUseAdvancedSearch(!useAdvancedSearch)}
-                className={`px-6 py-3 border border-black rounded-lg font-medium ${
+                className={`transition duration-200 px-6 py-2 border-black rounded-sm font-medium ${
                   useAdvancedSearch
-                    ? "bg-gray-300 hover:bg-gray-200 text-gray-800"
-                    : "bg-gray-200 hover:bg-gray-300 text-gray-800"
+                    ? "bg-primary-light hover:bg-primary-mid text-gray-800"
+                    : "bg-primary-light hover:bg-primary-mid text-gray-800"
                 }`}
               >
                 {useAdvancedSearch ? "Close Advanced Search" : "Advanced Search"}
@@ -211,7 +212,7 @@ export default function Papers() {
           <>
             {/* Results count */}
             {!searchQuery && totalPapers > 0 && (
-              <div className="mb-6 text-gray-600">
+              <div className="mb-6 text-secondary">
                 <p>
                   Showing{" "}
                   {Math.min((currentPage - 1) * pageSize + 1, totalPapers)} -{" "}
@@ -276,29 +277,29 @@ export default function Papers() {
                 />
               </svg>
             </div>
-            <h3 className="text-lg font-medium text-gray-900 mb-2">
+            <h3 className="text-lg font-medium text-secondary mb-2">
               No papers found
             </h3>
-            <p className="text-gray-500 mb-4">
+            <p className="text-secondary mb-4">
               Try adjusting your search terms or browse all papers.
             </p>
             <button
               onClick={() => {
                 clearAll();
               }}
-              className="text-blue-600 hover:text-blue-800 font-medium"
+              className="text-primary-bright hover:text-primary-mid font-medium"
             >
               Clear search
             </button>
           </div>
         )}
 
-        <footer className="mt-16 text-center text-gray-500">
+        <footer className="mt-16 text-center text-secondary">
           <p>
             For submission guidelines and editorial policies, please visit our
             <a
               href="/submission"
-              className="text-blue-600 hover:text-blue-800 underline ml-1"
+              className="transition duration-300 text-primary-bright hover:text-primary-mid underline ml-1"
             >
               submission page
             </a>

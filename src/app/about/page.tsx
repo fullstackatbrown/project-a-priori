@@ -21,7 +21,7 @@ export default async function About() {
 
   console.log(contactinfo[0].metadata);
   return (
-    <div className="font-serif items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
+    <div className="font-serif items-center justify-items-center min-h-screen">
         <MissionSection metadata={mission[0].metadata}/>
         <ContactInfo metadata = {contactinfo[0].metadata}/>
     </div>

@@ -39,12 +39,12 @@ export default function JournalsHomePage({ volumes }: Props) {
   const past = sorted.slice(1);
 
   return (
-    <div className="min-h-screen px-6 py-24 max-w-5xl mx-auto">
-      <h1 className="text-center text-6xl font-serif mb-20 tracking-tight">
+    <div className="min-h-screen px-6 py-10 max-w-5xl mx-auto">
+      <h1 className="text-center text-6xl font-serif mb-10 tracking-tight">
         Volumes
       </h1>
 
-      <h2 className="text-4xl font-serif mb-12">Latest Volume</h2>
+      <h2 className="text-4xl font-serif mb-5">Latest Volume</h2>
 
       {/* Latest Volume */}
       {latest && <VolumeRow volume={latest} isLatest />}
@@ -53,7 +53,7 @@ export default function JournalsHomePage({ volumes }: Props) {
       {/* Past Volumes */}
       {past.length > 0 && (
         <section className="mt-20">
-          <h2 className="text-4xl font-serif mb-12">Past Volumes</h2>
+          <h2 className="text-4xl font-serif mb-5">Past Volumes</h2>
           <div className="space-y-10">
             {past.map((v) => (
               <VolumeRow key={v.slug} volume={v} />
@@ -104,14 +104,14 @@ function VolumeRow({ volume, isLatest = false }: { volume: Volume; isLatest?: bo
           <p className="text-sm opacity-80">({volume.metadata.publication_year})</p>
 
           <p className="text-sm font-mono text-[var(--foreground)]/70 mt-3 flex items-center gap-1">
-            https://www.brownapriori.org/volume/{volume.slug}
+            https://www.brownapriori.org/journals/{volume.slug}
             <span className="text-xs opacity-60">Link</span>
           </p>
         </div>
 
         {/* Red button */}
         <div className="flex-shrink-0">
-          <span className="inline-block px-6 py-2.5 bg-[var(--primary-bright)] text-white font-medium hover:bg-red-600 transition">
+          <span className="font-sans inline-block px-6 py-2.5 bg-[var(--primary-bright)] text-white font-medium hover:bg-red-600 transition">
             Read more
           </span>
         </div>

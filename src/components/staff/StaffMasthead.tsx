@@ -23,9 +23,9 @@ export default function StaffMasthead({
     <div className="w-full max-w-4xl mx-auto">
 
       <div className="text-center mb-16">
-        <h1 className="text-[100px] leading-none font-serif mb-6">Masthead</h1>
-        <h2 className="text-[52px] leading-[100%] font-serif font-[400]">
-          The 26th Editorial Board
+        <h1 className="text-[70px] leading-none font-serif mb-6">Masthead</h1>
+        <h2 className="text-[35px] leading-[100%] font-serif font-[400]">
+          The Editorial Board
         </h2>
       </div>
 

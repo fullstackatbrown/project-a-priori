@@ -60,7 +60,7 @@ export default function Pagination({
       <button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
-        className="px-4 py-2 bg-gray-50 border border-primary-light rounded-lg hover:bg-primary-light disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-gray-50 font-medium"
+        className="transition duration-300 px-4 py-2 bg-background border border-primary-light rounded-sm hover:bg-primary-light disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-gray-50 font-medium"
         aria-label="Previous page"
       >
         Previous
@@ -87,10 +87,10 @@ export default function Pagination({
             <button
               key={pageNum}
               onClick={() => onPageChange(pageNum)}
-              className={`px-4 py-2 border rounded-lg font-medium transition-colors ${
+              className={`transition duration-300 px-4 py-2 border rounded-sm font-medium transition-colors ${
                 isActive
                   ? "bg-primary-bright text-white border-primary-light"
-                  : "bg-gray-50 border-primary-light hover:bg-primary-light text-gray-700"
+                  : "bg-background border-primary-light hover:bg-primary-light text-gray-700"
               }`}
               aria-label={`Page ${pageNum}`}
               aria-current={isActive ? "page" : undefined}
@@ -105,7 +105,7 @@ export default function Pagination({
       <button
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
-        className="px-4 py-2 bg-gray-50 border border-primary-light rounded-lg hover:bg-primary-light disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-gray-50 font-medium"
+        className="px-4 py-2 transition duration-300 bg-background border border-primary-light rounded-sm hover:bg-primary-light disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-background font-medium"
         aria-label="Next page"
       >
         Next

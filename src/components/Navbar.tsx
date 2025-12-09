@@ -37,7 +37,7 @@ export default function Navbar() {
           className="border-b border-t py-4 border-divider block font-serif tracking-wide text-foreground hover:text-orange-900 transition duration-300"
         >
           <h1 className="text-6xl">A Priori</h1>
-          <p className="text-md">Undergraduate Philosophy Journal</p>
+          <p className="text-md">Brown University Undergraduate Journal of Philosophy</p>
         </Link>
       </div>
 

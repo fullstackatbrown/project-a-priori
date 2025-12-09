@@ -16,9 +16,9 @@ export default function PaperCard({ paper }: PaperCardProps) {
       href={`/papers/${paper.slug}`}
       className="block group h-full"
     >
-      <article className="h-full flex flex-col">
+      <article className="hover:bg-primary-light rounded-sm transition duration-300 h-full flex flex-col">
         {/* Large gray placeholder/image area - fixed dimensions */}
-        <div className="w-full h-64 flex-shrink-0 bg-gray-200 overflow-hidden">
+        <div className="p-2 w-full h-64 flex-shrink-0 overflow-hidden">
           {paper.thumbnail ? (
             <img
               src={paper.thumbnail}
@@ -37,7 +37,7 @@ export default function PaperCard({ paper }: PaperCardProps) {
             >
               {paper.title || ''}
             </h2>
-            <span className="text-sm text-gray-500 font-serif whitespace-nowrap flex-shrink-0 pt-1">
+            <span className="text-sm text-secondary font-serif whitespace-nowrap flex-shrink-0 pt-1">
               {formatDate(paper.publishedDate)}
             </span>
           </div>
@@ -53,13 +53,13 @@ export default function PaperCard({ paper }: PaperCardProps) {
               {paper.tags.slice(0, 3).map((tag) => (
                 <span
                   key={tag}
-                  className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full font-serif"
+                  className="px-2 py-1 bg-background border border-[#b5aca1] text-secondary text-xs rounded-full font-serif"
                 >
                   {tag}
                 </span>
               ))}
               {paper.tags.length > 3 && (
-                <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full font-serif">
+                <span className="px-2 py-1 bg-background border border-[#b5aca1] text-secondary text-xs rounded-full font-serif">
                   +{paper.tags.length - 3} more
                 </span>
               )}

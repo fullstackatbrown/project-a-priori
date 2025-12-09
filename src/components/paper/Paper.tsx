@@ -40,7 +40,7 @@ export default function Paper({
         return (
           <sup
             key={index}
-            className="text-blue-600 hover:text-blue-800 cursor-pointer font-medium"
+            className="text-primary-bright hover:text-primary-mid cursor-pointer font-medium"
             onClick={() => setShowFootnotes(true)}
             title="Click to view footnotes"
           >
@@ -67,7 +67,7 @@ export default function Paper({
   };
 
   return (
-    <article className="bg-white border border-gray-200 rounded-lg shadow-sm p-8 mb-8 max-w-4xl mx-auto">
+    <article className="border border-gray-200 rounded-lg shadow-sm p-8 mb-8 max-w-4xl mx-auto">
       {/* Header */}
       <header className="mb-6">
         <h1 className="text-3xl font-bold text-gray-900 mb-4 leading-tight">

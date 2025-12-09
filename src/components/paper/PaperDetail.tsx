@@ -130,7 +130,7 @@ export default function PaperDetail({
           return (
             <sup
               key={index}
-              className="text-blue-600 hover:text-blue-800 cursor-pointer font-medium"
+              className="text-primary-bright hover:text-primary-bright cursor-pointer font-medium"
               onClick={() => scrollToFootnotes(footnoteNumber)}
               title="Click to view footnotes"
             >
@@ -261,10 +261,10 @@ export default function PaperDetail({
         <div
           key={footnote.id}
           className={`flex p-2 rounded-lg transition-all duration-500 ${
-            isHighlighted ? "bg-yellow-200 shadow-lg" : "hover:bg-gray-100"
+            isHighlighted ? "bg-primary-mid shadow-lg" : "hover:bg-primary-light"
           }`}
         >
-          <span className="text-blue-600 font-medium text-sm min-w-[2rem]">
+          <span className="text-primary-bright font-medium text-sm min-w-[2rem]">
             [{footnote.id}]
           </span>
           <p className="text-gray-700 text-sm leading-relaxed">
@@ -375,7 +375,7 @@ export default function PaperDetail({
           {/* Abstract */}
           {paper.abstract && (
             <section className="mb-8">
-              <div className="bg-gray-100 border border-gray-300 rounded-md px-4 py-3 font-serif text-gray-800 leading-relaxed text-base italic">
+              <div className="border-3 border-primary-mid rounded-sm px-4 py-3 font-serif text-gray-800 leading-relaxed text-base italic">
                 {paper.abstract}
               </div>
             </section>
@@ -533,9 +533,9 @@ export default function PaperDetail({
                     {paper.tags.map((tag) => (
                       <div
                         key={tag}
-                        className="bg-gray-100 rounded-3xl px-3 py-1 hover:bg-gray-200 transition-colors"
+                        className="bg-background rounded-3xl px-3 py-1 hover:bg-primary-mid transition-colors"
                       >
-                        <p className="text-gray-700 font-serif text-sm">
+                        <p className="text-secondary font-serif text-sm">
                           {tag}
                         </p>
                       </div>

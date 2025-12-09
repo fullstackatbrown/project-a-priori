@@ -251,7 +251,7 @@ export default function PaperSearchPanel(
         <button
           onClick={onSearchClicked}
           disabled={loading}
-          className="bg-[var(--primary-bright)] px-5 py-3 text-white focus:outline-none focus:ring-3 focus:ring-[#9F9393]"
+          className="font-sans hover:bg-primary-mid transition duration-300 bg-[var(--primary-bright)] px-5 py-3 text-white focus:outline-none focus:ring-3 focus:ring-[#9F9393]"
         >
           {loading ? "Searching..." : "Submit advanced search"}
         </button>
