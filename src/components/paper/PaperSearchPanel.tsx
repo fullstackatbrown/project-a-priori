@@ -174,27 +174,60 @@ export default function PaperSearchPanel(
           Publication Date
         </label>
         <div className="flex flex-wrap items-center gap-3">
-          <input
-            type="date"
-            className={`
-              ${STYLES.date}
-              ${searchQuery?.from && !isNaN(new Date(searchQuery.from).getTime()) ? 'text-black' : getDatePlaceholderColor()}
-            `}
-            max={searchQuery.to || ''}
-            value={searchQuery.from || ''}
-            onChange={(e) => setSearchQuery({ ...searchQuery, from: e.target.value })}
-          />
+          <div className="inline-flex items-center gap-2">
+            <input
+              type="date"
+              className={`
+                ${STYLES.date}
+                ${searchQuery?.from && !isNaN(new Date(searchQuery.from).getTime()) ? 'text-black' : getDatePlaceholderColor()}
+              `}
+              max={searchQuery.to || new Date().toLocaleDateString('en-CA')}
+              value={searchQuery.from || ''}
+              onChange={(e) => setSearchQuery({ ...searchQuery, from: e.target.value })}
+            />
+            {searchQuery.from && (
+              <button
+                type="button"
+                aria-label="Clear from date"
+                onClick={() => {
+                  const updatedQuery = { ...searchQuery };
+                  delete updatedQuery.from;
+                  setSearchQuery(updatedQuery);
+                }}
+                className="inline-flex h-6 w-6 items-center justify-center text-[#9F9393] hover:text-black"
+              >
+                <Image src="/circle-x.svg" alt="Clear" width={20} height={20} />
+              </button>
+            )}
+          </div>
           <span className="text-black">to</span>
-          <input
-            type="date"
-            className={`
-              ${STYLES.date}
-              ${searchQuery?.to && !isNaN(new Date(searchQuery.to).getTime()) ? 'text-black' : getDatePlaceholderColor()}
-            `}
-            min={searchQuery.from || ''}
-            value={searchQuery.to || ''}
-            onChange={(e) => setSearchQuery({ ...searchQuery, to: e.target.value })}
-          />
+          <div className="inline-flex items-center gap-2">
+            <input
+              type="date"
+              className={`
+                ${STYLES.date}
+                ${searchQuery?.to && !isNaN(new Date(searchQuery.to).getTime()) ? 'text-black' : getDatePlaceholderColor()}
+              `}
+              min={searchQuery.from || ''}
+              max={new Date().toLocaleDateString('en-CA')}
+              value={searchQuery.to || ''}
+              onChange={(e) => setSearchQuery({ ...searchQuery, to: e.target.value })}
+            />
+            {searchQuery.to && (
+              <button
+                type="button"
+                aria-label="Clear to date"
+                onClick={() => {
+                  const updatedQuery = { ...searchQuery };
+                  delete updatedQuery.to;
+                  setSearchQuery(updatedQuery);
+                }}
+                className="inline-flex h-6 w-6 items-center justify-center text-[#9F9393] hover:text-black"
+              >
+                <Image src="/circle-x.svg" alt="Clear" width={20} height={20} />
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
