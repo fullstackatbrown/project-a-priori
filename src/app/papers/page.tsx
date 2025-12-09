@@ -9,11 +9,11 @@ import { AdvancedSearchParams } from "@/lib/cosmic-papers";
 export default function Papers() {
   const [searchInput, setSearchInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
-  const [advancedSearchQuery, setAdvancedSearchQuery] = useState<AdvancedSearchParams>({});
-  const prevAdvancedSearchQuery = useRef<AdvancedSearchParams>({});
+  const [advancedSearchQuery, setAdvancedSearchQuery] = useState<AdvancedSearchParams>({ searchItems: [] });
   const [papers, setPapers] = useState<Paper[]>([]);
+  const [searchLoading, setSearchLoading] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [displayAdvancedSearch, setDisplayAdvancedSearch] = useState(false);
+  const [useAdvancedSearch, setUseAdvancedSearch] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -22,7 +22,7 @@ export default function Papers() {
 
   // Fetch papers from API with pagination
   const fetchPapers = useCallback(
-    async (page: number = 1, search: string = "", advancedSearch: AdvancedSearchParams = {}) => {
+    async (page: number = 1, search: string = "", advancedSearch: AdvancedSearchParams = { searchItems: [] }) => {
       try {
         setLoading(true);
         const params = new URLSearchParams({
@@ -30,21 +30,22 @@ export default function Papers() {
           limit: pageSize.toString(),
         });
 
-        if (search) {
-          params.append("search", search);
-        }
-
-        // check if advanced search has any fields set
-        const isAdvancedSearch = Object.values(advancedSearch).some(
-          (value) => value !== undefined && value !== ""
-        );
-        if (isAdvancedSearch) {
-          for (const [key, value] of Object.entries(advancedSearch)) {
-            if (value && value !== "") {
-              params.append(key, value);
-            }
-          }
+        if (!search) {
           params.append("advanced", "1");
+          if (advancedSearch.from) {
+            params.append("from", advancedSearch.from);
+          }
+          if (advancedSearch.to) {
+            params.append("to", advancedSearch.to);
+          }
+          if (advancedSearch.tags) {
+            params.append("tags", advancedSearch.tags);
+          }
+          advancedSearch.searchItems.forEach((item) => {
+            params.append("items[]", JSON.stringify(item));
+          });
+        } else {
+          params.append("search", search);
         }
 
         const response = await fetch(`/api/papers?${params.toString()}`);
@@ -64,6 +65,7 @@ export default function Papers() {
         setTotalPages(1);
       } finally {
         setLoading(false);
+        setSearchLoading(false);
       }
     },
     [pageSize]
@@ -72,24 +74,18 @@ export default function Papers() {
   // Initial fetch and when page changes
   useEffect(() => {
     fetchPapers(currentPage, searchQuery, advancedSearchQuery);
-  }, [currentPage, searchQuery, fetchPapers]);
+  }, [currentPage, fetchPapers]);
 
   // Search papers function - only called on Enter key press or button click
   const handleSearch = () => {
     const query = searchInput.trim();
     setSearchQuery(query);
     setCurrentPage(1);
-
-    // compare advanced search query with previous to avoid unnecessary fetch
-    // '' is treated as undefined for comparison
-    const advancedSearchQueryChanged = Object.keys(advancedSearchQuery).some((key) => {
-      const prevValue = prevAdvancedSearchQuery.current[key as keyof AdvancedSearchParams] || "";
-      const currValue = advancedSearchQuery[key as keyof AdvancedSearchParams] || "";
-      return prevValue !== currValue;
-    });
-    if (advancedSearchQueryChanged) {
-      prevAdvancedSearchQuery.current = advancedSearchQuery;
-      fetchPapers(1, query, advancedSearchQuery);
+    setSearchLoading(true);
+    if (!useAdvancedSearch) {
+      fetchPapers(1, query, { searchItems: [] });
+    } else {
+      fetchPapers(1, "", advancedSearchQuery);
     }
   };
 
@@ -104,6 +100,12 @@ export default function Papers() {
     setSearchInput("");
     setSearchQuery("");
     setCurrentPage(1);
+    fetchPapers(1, "", { searchItems: [] });
+  };
+
+  const clearAll = () => {
+    setAdvancedSearchQuery({ searchItems: [] });
+    clear();
   };
 
   return (
@@ -142,14 +144,16 @@ export default function Papers() {
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   onKeyPress={handleSearchKeyPress}
-                  className="w-full pl-10 pr-4 py-3 bg-primary-light border border-black rounded-lg focus:ring-primary-bright focus:border-transparent text-lg"
+                  disabled={useAdvancedSearch || searchLoading}
+                  className="w-full pl-10 pr-4 py-3 bg-primary-light border border-black rounded-lg focus:ring-primary-bright focus:border-transparent text-lg disabled:cursor-not-allowed disabled:opacity-50 transition-opacity duration-200"
                 />
                 {searchInput && (
                   <button
                     onClick={() => {
                       clear();
                     }}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                    disabled={useAdvancedSearch}
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 enabled:hover:text-gray-600 disabled:cursor-not-allowed"
                   >
                     <svg
                       className="h-5 w-5"
@@ -169,23 +173,32 @@ export default function Papers() {
               </div>
               <button
                 onClick={handleSearch}
-                disabled={loading}
-                className="px-6 py-3 bg-primary-bright border border-black text-white rounded-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-opacity"
+                disabled={useAdvancedSearch || searchLoading}
+                className="px-6 py-3 bg-primary-bright border border-black text-white rounded-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-opacity duration-200"
               >
-                {loading ? "Searching..." : "Search"}
+                {(!useAdvancedSearch && searchLoading) ? "Searching..." : "Search"}
               </button>
               <button
-                onClick={() => setDisplayAdvancedSearch(!displayAdvancedSearch)}
-                className="px-6 py-3 bg-gray-200 border border-black text-gray-800 rounded-lg hover:bg-gray-300 font-medium"
+                onClick={() => setUseAdvancedSearch(!useAdvancedSearch)}
+                className={`px-6 py-3 border border-black rounded-lg font-medium ${
+                  useAdvancedSearch
+                    ? "bg-gray-300 hover:bg-gray-200 text-gray-800"
+                    : "bg-gray-200 hover:bg-gray-300 text-gray-800"
+                }`}
               >
-                Advanced Search
+                {useAdvancedSearch ? "Close Advanced Search" : "Advanced Search"}
               </button>
             </div>
           </div>
 
           <div>
-            {displayAdvancedSearch && (
-              <PaperSearchPanel searchQuery={advancedSearchQuery} setSearchQuery={setAdvancedSearchQuery} />
+            {useAdvancedSearch && (
+              <PaperSearchPanel
+                searchQuery={advancedSearchQuery}
+                setSearchQuery={setAdvancedSearchQuery}
+                onSubmit={handleSearch}
+                loading={useAdvancedSearch && searchLoading}
+              />
             )}
           </div>
         </header>
@@ -216,7 +229,7 @@ export default function Papers() {
               </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {papers.map((paper) => (
                 <PaperCard key={paper.slug || paper.id} paper={paper} />
               ))}
@@ -236,7 +249,7 @@ export default function Papers() {
           </>
         )}
 
-        {papers.length === 0 && searchQuery && !loading && (
+        {papers.length === 0 && !loading && (
           <div className="text-center py-12">
             <div className="text-gray-400 mb-4">
               <svg
@@ -271,7 +284,7 @@ export default function Papers() {
             </p>
             <button
               onClick={() => {
-                clear();
+                clearAll();
               }}
               className="text-blue-600 hover:text-blue-800 font-medium"
             >

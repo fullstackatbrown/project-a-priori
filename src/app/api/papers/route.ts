@@ -5,6 +5,7 @@ import {
   searchPapersAdvanced,
   AdvancedSearchParams,
   transformCosmicPaper,
+  SearchItem,
 } from "@/lib/cosmic-papers";
 
 export async function GET(request: NextRequest) {
@@ -16,10 +17,7 @@ export async function GET(request: NextRequest) {
     const from = searchParams.get("from");
     const to = searchParams.get("to");
     const tags = searchParams.get("tags");
-    const author = searchParams.get("author");
-    const title = searchParams.get("title");
-    const abstract = searchParams.get("abstract");
-    const content = searchParams.get("content");
+    const itemsParam = searchParams.getAll("items[]");
     /* advanced search params end */
     const limit = parseInt(searchParams.get("limit") || "10");
     // Support both 'page' and 'skip' parameters for flexibility
@@ -32,8 +30,15 @@ export async function GET(request: NextRequest) {
     let cosmicResponse;
 
     if (advanced) {
+      const searchItems: SearchItem[] = itemsParam.map(item => {
+        try {
+          return JSON.parse(item) as SearchItem;
+        } catch {
+          throw new Error("Invalid search item format");
+        }
+      });
       cosmicResponse = await searchPapersAdvanced(
-        { from, to, tags, author, title, abstract, content } as AdvancedSearchParams,
+        { from, to, tags, searchItems } as AdvancedSearchParams,
         limit,
         skip
       );

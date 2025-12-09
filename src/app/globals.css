@@ -31,3 +31,24 @@ body {
   color: var(--foreground);
   font-family: Times New Roman, serif;
 }
+
+@media print {
+  nav,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  
+  body {
+    background: white !important;
+  }
+  
+  /* Always show references when printing */
+  #references-content {
+    display: block !important;
+  }
+  
+  @page {
+    margin: 1in;
+  }
+}
