@@ -118,9 +118,9 @@ export default async function Home() {
           <div className="flex min-w-0">
             {/* Most Recent Paper - Large Square (50% width) */}
             {papers[0] && (
-              <div className="flex-[1_1_50%] min-w-0 border-r border-divider flex flex-col aspect-square" style={{ backgroundColor: '#FFFAF3' }}>
+              <div className="flex-[1_1_50%] min-w-0 border-r border-divider flex flex-col" style={{ backgroundColor: '#FFFAF3' }}>
                 {/* Image in top half */}
-                <Link href={`/papers/${papers[0].slug}`} className="flex-[0_0_50%] p-6 pb-3 cursor-pointer overflow-hidden">
+                <Link href={`/papers/${papers[0].slug}`} className="flex-[0_0_60%] p-6 pb-3 cursor-pointer overflow-hidden">
                   {papers[0].metadata?.thumbnail?.imgix_url && (
                     <img 
                       src={papers[0].metadata.thumbnail.imgix_url} 
@@ -270,11 +270,10 @@ export default async function Home() {
       </section>
 
       {/* Instagram Section */}
-      <section className="py-16 px-8">
+      {/*<section className="py-16 px-8">
         <div className="max-w-6xl mx-auto">
           <h2 className="text-3xl font-semibold mb-8 text-center">Instagram block [try elfsight if keeping]</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {/* Placeholder Instagram posts - replace with actual Instagram API integration */}
             <div className="aspect-square bg-gray-200 rounded-lg flex items-center justify-center">
               <div className="text-center text-gray-500">
                 <div className="text-4xl mb-2">📷</div>
@@ -303,7 +302,7 @@ export default async function Home() {
             </div>
           </div>
         </div>
-      </section>
+      </section>*/}
     </div>
   );
 }
